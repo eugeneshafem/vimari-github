@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta http-equiv="X-UA-Compatible" content="ie=edge" />
+    <title>Vimari — косметология, маникюр, массаж</title>
+    <meta
+      name="description"
+      content="Студия косметологии Vimari: индивидуальный подход к каждому клиенту. Косметология, маникюр, массаж. Запись по телефону +38&nbsp;(067)&nbsp;263&nbsp;63&nbsp;27."
+    />
+
+    <!-- Favicons -->
+    <link rel="icon" type="image/png" href="./img/favicons/favicon-96x96.png" sizes="96x96" />
+    <link rel="icon" type="image/svg+xml" href="./img/favicons/favicon.svg" />
+    <link rel="shortcut icon" href="./img/favicons/favicon.ico" />
+    <link rel="apple-touch-icon" sizes="180x180" href="./img/favicons/apple-touch-icon.png" />
+    <meta name="apple-mobile-web-app-title" content="Vimari" />
+    <link rel="manifest" href="./img/favicons/site.webmanifest" />
+
+    <!-- JS включён: скрытые до анимации элементы прячем только при работающем JS -->
+    <script>
+      document.documentElement.classList.add('js');
+    </script>
+
+    <!-- Load fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Marck+Script&family=Montserrat:wght@300;400;500;600;700&family=PT+Serif&display=swap"
+      rel="stylesheet"
+      media="print"
+      onload="this.media='all'"
+    />
+
+    <!-- Load non-critical CSS -->
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/swiper@11.2.10/swiper-bundle.min.css"
+      media="print"
+      onload="this.media='all'"
+    />
+
+    <!-- Preload + load critical CSS -->
+    <link rel="preload" href="./css/style.css?v=1" as="style" />
+    <link rel="stylesheet" type="text/css" href="./css/style.css?v=1" />
+    <link rel="preload" href="./img/banner/hero-face.webp" as="image" type="image/webp" />
+  </head>
+
+  <body class="font-primary text-ink">
+    <!-- Иконки: инлайн-спрайт (работает и при открытии с диска), цвет — currentColor -->
+    <svg class="sprite" aria-hidden="true" focusable="false">
+      <symbol id="i-logo" viewBox="0 0 259 69">
+        <path
+          fill="currentColor"
+          fill-rule="evenodd"
+          clip-rule="evenodd"
+          d="M250.204 0.340137L247.347 0.884355L243.265 2.38095L240 4.28572L235.51 7.82313L234.014 9.45578L231.837 12.7211L231.156 17.0748L231.02 20.6122L231.973 24.0136L234.15 26.7347L236.871 28.3673L239.864 28.9116L241.769 28.6395L242.313 27.6871L240.408 23.1973L240 21.0204V15.4422L241.905 10.8163L243.129 9.18367L244.354 8.36735L245.17 8.5034L245.714 9.04762L245.578 25.3741L245.306 27.1429V57.619L245.85 58.4354L247.347 58.9796H257.007L257.823 58.4354L258.231 57.483L258.367 1.56463L257.687 0.476191L256.735 0.204082L250.204 0.340137ZM189.66 7.27891L187.483 9.31973L185.578 12.449L184.626 19.1156L185.85 24.5578L187.619 26.7347L189.388 27.9592L191.02 28.5034L194.558 29.0476L195.782 27.9592L193.605 21.8367V15.034L195.646 10.8163L197.687 8.36735L199.32 7.41497L200.952 7.14286L203.265 5.78231L205.034 5.37415L209.932 5.10204L212.109 5.5102L216.054 7.27891L218.095 9.31973L219.32 13.6735V16.1224L218.095 20.6122L216.054 23.1973L214.15 24.4218L212.517 24.5578L211.973 23.8776L211.701 22.6531L212.109 17.483V9.59184L211.156 7.82313L209.796 7.55102L203.265 8.5034L200.68 8.36735L200 8.91157L198.912 10.8163V54.4898L198.639 57.0748L199.048 58.2993L200.68 58.9796H209.932L211.293 58.4354L211.701 57.619V31.0884L212.517 30.1361L214.422 30L215.782 30.4082L217.959 32.9932L218.503 34.4898L218.639 41.5646L218.231 52.449L218.639 55.7143L221.225 59.2517L222.721 59.932L228.98 60.068L232.925 59.3878L233.742 58.4354V57.483L231.701 55.9864L230.476 53.9456L229.932 52.3129L230.204 35.4422L229.796 32.449L228.027 28.9116L224.898 26.0544L225.306 24.2857L226.531 23.0612L227.619 21.2925L228.299 19.3878L228.435 11.9048L228.163 10.6803L226.395 7.68708L222.585 4.14966L219.32 2.10884L215.374 0.7483L210.34 0.204082H205.17L200.272 1.02041L197.687 1.97279L194.014 4.01361L189.66 7.27891ZM180.952 0.7483L177.823 0.204082L172.925 0.340137L171.293 0.7483L167.891 2.38095L165.986 3.7415L160.952 8.63946L157.415 13.8095L153.197 21.8367L152.381 22.1088H148.027L141.224 23.7415L138.367 25.6463L135.918 28.6395L135.646 32.7211L136.19 34.7619L137.823 36.6667L139.864 37.619L141.633 37.8912L144.354 37.619L146.531 35.7143L146.939 34.2177L145.85 32.449L145.578 31.3605L146.122 30.1361L148.98 28.9116H149.932L150.612 29.7279V31.2245L149.252 34.3537L148.844 37.2109L147.483 41.7007L146.939 47.551L146.395 49.5918V55.4422L147.347 60.6122L147.891 61.9728L149.116 63.8776L151.156 66.0544L153.605 67.2789L156.19 67.8231H159.184L160 67.2789V65.9184L158.775 64.0136L157.551 57.7551L157.415 49.0476L157.959 46.7347V44.0136L159.184 35.1701L160.544 29.7279L161.361 28.7755L163.129 28.9116L168.163 30.2721L170.204 32.0408V57.619L170.476 58.1633L171.565 58.9796H180.952L182.041 58.4354L182.857 57.3469L182.449 53.2653V24.1497L182.177 22.9252L182.449 5.10204L182.041 2.10884L180.952 0.7483ZM169.796 9.04762L170.204 9.45578L170.476 10.9524L170.204 12.3129V24.4218L169.524 25.2381L168.027 25.3741L162.721 23.6054L162.177 22.7891V21.9728L163.265 20.068L163.81 17.619L165.17 15.5782L165.85 13.4014L166.667 12.449L167.211 10.6803L168.844 9.18367L169.796 9.04762ZM84.898 6.87075L81.3605 10.8163L80.8163 12.449L79.8639 13.8095L79.3197 16.6667V21.9728L79.8639 24.4218L82.8571 27.8231L84.6258 28.5034L86.9388 28.9116H89.1156L89.5238 28.5034V27.551L88.2993 25.5102L87.7551 23.0612L87.619 17.7551L88.0272 15.4422L89.6599 11.7687L92.517 8.63946L93.3333 8.09524L94.5578 7.95918L95.2381 8.5034V9.59184L94.5578 11.0884L94.0136 13.9456L92.9252 17.3469L92.381 21.1565L91.4286 23.8776L90.8844 27.2789L90.068 29.3197L89.1156 35.5782L88.1633 38.0272L87.483 42.2449L86.3946 45.5102L85.8503 49.3197L83.6735 56.9388L83.8095 58.0272L85.3061 58.9796H89.7959L91.8367 57.3469L92.7891 51.9048L94.0136 48.0952L94.2857 45.5102L95.6463 41.7007L96.4626 36.3946L97.551 33.4014L98.0952 32.7211H98.5034L98.9116 33.1293L99.3197 35.3061L99.5918 42.7891L100.68 50.5442L100.952 57.483L101.633 58.4354L103.265 58.9796H111.429L113.333 57.619L114.558 52.8571L115.51 50.6803L116.054 47.415L117.143 44.6939L117.551 41.8367L118.776 38.5714L119.32 35.4422L120.408 33.9456L121.361 34.898L120.952 38.7075L120.816 57.619L121.088 58.1633L122.585 58.9796H131.565L133.061 58.4354L133.742 56.9388L133.605 35.4422L133.333 32.9932L133.742 2.51701L133.469 1.97279L131.701 1.15646H123.265L121.224 2.10884L120.544 5.10204L119.32 8.09524L118.776 11.0884L117.823 13.2653L117.279 16.5306L116.327 18.5714L115.646 22.517L114.558 25.2381L112.109 34.2177L111.565 34.6259L110.748 33.8095L110.34 27.2789L109.388 21.2925L108.844 10.6803L107.755 2.78912L107.211 1.56463L105.714 0.612246L102.585 0.204082H98.9116L95.9184 0.612246L90.8844 2.51701L88.2993 4.01361L84.898 6.87075ZM75.5102 0.204082H71.0204L67.3469 0.612246L62.585 2.10884L59.5918 3.7415L52.9252 9.18367L51.5646 11.0884L51.0204 13.1293L49.7959 15.5782L49.6599 19.7959L49.932 21.7007L51.8367 25.6463L55.102 28.0952L57.551 28.7755L60 28.9116L60.8163 28.2313V27.2789L59.5918 25.6463L58.9116 22.1088L58.6395 17.619L59.1837 13.5374L59.5918 12.1769L62.1769 8.91157L63.6735 8.36735L64.4898 9.04762L63.9456 57.483L65.5782 58.9796H75.102L76.1905 58.4354L77.0068 57.3469L76.8708 38.7075L77.415 28.6395L77.1429 16.1224L77.551 1.70068L77.0068 0.7483L75.5102 0.204082ZM13.1973 2.10884L11.7007 3.19728L10.2041 3.7415L5.57823 7.27891L3.40136 9.18367L2.04082 11.0884L0.408163 14.6259L0 16.5306V19.932L0.408163 22.1088L1.90476 25.2381L5.30612 28.0952L9.52381 29.0476L10.8844 28.9116L11.4286 28.0952V27.1429L9.93197 24.4218L9.38776 20.7483V16.5306L9.79592 13.8095L10.2041 12.7211L13.0612 8.91157L14.1497 7.95918L15.6463 7.82313L16.5986 9.31973L16.7347 11.2245L17.9592 15.4422L18.5034 19.3878L19.5918 22.7891L20.1361 26.8707L21.2245 30.2721L21.7687 34.3537L22.9932 38.1633L23.2653 40.7483L24.4898 44.8299L25.1701 48.9116L26.2585 52.1769L26.9388 57.0748L28.0272 58.4354L29.1156 58.9796L38.6395 58.8435L39.7279 57.7551L40.8163 53.4014L42.9932 38.9796L44.2177 34.0816L45.1701 27.551L45.9864 24.6939L46.6667 18.0272L47.619 14.898L48.0272 10.8163L49.1156 7.0068L49.7959 2.38095L49.6599 1.29252L49.1156 0.612246L48.2993 0.340137H44.4898L42.9932 1.15646L41.6327 7.82313L41.0884 13.4014L39.8639 19.7959L39.3197 25.7823L38.3673 30.1361L38.0952 36.2585L37.6871 38.0272L37.1429 38.7075H36.4626L36.0544 38.2993L34.966 35.8503L34.1497 29.4558L33.1973 26.5986L32.6531 22.381L31.5646 18.7075L31.1565 15.3061L30.068 11.4966L29.5238 7.55102L27.7551 1.02041L25.9864 0.204082H21.3605L17.8231 0.612246L13.1973 2.10884Z"
+        />
+      </symbol>
+      <symbol id="i-chevron" viewBox="0 0 24 24">
+        <path
+          d="M9 4.5C11.6 8.2 13.4 10.6 16 12C13.4 13.4 11.6 15.8 9 19.5"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.7"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+      </symbol>
+      <symbol id="i-chevron-down" viewBox="0 0 20 20">
+        <path
+          d="M3.57 7.14C6.51 9.21 8.41 10.63 9.52 12.7C10.63 10.63 12.54 9.21 15.48 7.14"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.59"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+      </symbol>
+      <symbol id="i-phone" viewBox="0 0 18 18">
+        <path
+          d="M3.75 3H6.75L8.25 6.75L6.375 7.875C7.18 9.5 8.5 10.82 10.125 11.625L11.25 9.75L15 11.25V14.25C15 14.65 14.84 15.03 14.56 15.31C14.28 15.59 13.9 15.75 13.5 15.75C10.57 15.57 7.82 14.33 5.74 12.26C3.67 10.18 2.43 7.43 2.25 4.5C2.25 4.1 2.41 3.72 2.69 3.44C2.97 3.16 3.35 3 3.75 3Z"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+      </symbol>
+      <symbol id="i-mail" viewBox="0 0 18 18">
+        <path
+          d="M3.75 3.75H14.25C15.08 3.75 15.75 4.42 15.75 5.25V12.75C15.75 13.58 15.08 14.25 14.25 14.25H3.75C2.92 14.25 2.25 13.58 2.25 12.75V5.25C2.25 4.42 2.92 3.75 3.75 3.75Z"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.2"
+        />
+        <path d="M2.25 5.25L9 9.75L15.75 5.25" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" />
+      </symbol>
+      <symbol id="i-instagram" viewBox="0 0 20 20">
+        <path
+          d="M6.67 2.5H13.33C15.63 2.5 17.5 4.37 17.5 6.67V13.33C17.5 15.63 15.63 17.5 13.33 17.5H6.67C4.37 17.5 2.5 15.63 2.5 13.33V6.67C2.5 4.37 4.37 2.5 6.67 2.5Z"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.33"
+        />
+        <circle cx="10" cy="10" r="3.33" fill="none" stroke="currentColor" stroke-width="1.33" />
+        <circle cx="14.58" cy="5.42" r="0.67" fill="currentColor" />
+      </symbol>
+      <symbol id="i-burger" viewBox="0 0 32 32">
+        <path d="M4 8.5H28M4 16H28M4 23.5H20" fill="none" stroke="currentColor" stroke-linecap="round" />
+      </symbol>
+      <symbol id="i-close" viewBox="0 0 32 32">
+        <path d="M7.5 7.5L24.5 24.5M24.5 7.5L7.5 24.5" fill="none" stroke="currentColor" stroke-linecap="round" />
+      </symbol>
+      <!-- Рукописное подчёркивание пункта меню (Figma NavItem/Underline) -->
+      <symbol id="i-underline" viewBox="0 0 92 9" preserveAspectRatio="none">
+        <path
+          d="M1.23 5.71C24.53 2.45 58.27 2.04 90.77 4.08"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.51"
+          stroke-linecap="round"
+          vector-effect="non-scaling-stroke"
+        />
+      </symbol>
+      <!-- Белый мазок кистью под второй строкой заголовка (Figma Paint stroke 7:81) -->
+      <symbol id="i-paint" viewBox="0 0 643 134">
+        <path
+          fill="currentColor"
+          d="M2.39 107.86L43.22 108.16L32.31 107.08L56.79 106.44L63.63 107.62L65.06 110.31L54.21 111.95L54.25 113.31L50.2 114.78L50.31 118.86L44.9 120.36L49.06 122.97L43.72 127.2L51.99 131.06L62.91 132.14L431.35 117.05L474.87 115.91L545.7 118.14L553.86 117.92L548.38 116.7L548.35 115.34L586.47 115.71L570.14 116.13L580.99 114.49L578.23 113.2L583.64 111.7L540.04 110.12L572.69 109.26L569.97 109.33L571.26 106.58L594.41 107.33L591.66 106.04L595.7 104.58L588.83 102.04L552.04 100.28L581.99 100.85L560.16 98.7L500.25 97.55L504.33 97.44L494.77 96.33L526.02 94.15L512.38 93.15L550.46 92.15L547.67 89.5L561.24 87.79L557.12 86.53L585.65 84.43L576.05 81.95L582.78 79.06L622.23 78.02L571.83 76.62L588.12 74.83L584 73.58L624.8 72.51L612.53 71.47L635.58 68.15L600.18 67.71L589.23 65.28L606.84 62.09L619.08 61.77L617.68 60.45L624.45 58.91L608.13 59.34L621.69 57.62L567.22 56.33L556.23 52.53L508.63 53.78L519.47 52.13L511.31 52.35L596.93 47.38L592.81 46.13L598.25 45.99L595.49 44.7L599.54 43.23L591.38 43.44L600.86 41.84L594.06 42.01L592.63 39.33L578.96 36.96L561.24 36.07L578.89 34.24L566.54 30.48L550.18 29.55L556.91 26.65L605.77 21.29L571.8 23.54L612.53 19.75L620.62 16.82L615.15 15.6L616.44 12.85L593.35 14.81L590.59 13.52L594.64 12.06L559.28 12.98L568.76 11.37L606.77 7.66L599.94 6.47L604.02 6.37L591.74 5.33L609.39 3.5L567.26 5.97L573.99 3.07L571.27 3.14L485.69 9.46L404.12 12.96L176.88 14.83L88.41 14.42L38.08 15.74L29.99 18.68L23.26 21.57L26.06 24.22L26.13 26.94L43.99 33.28L46.85 38.65L63.2 39.58L46.88 40.01L51 41.26L42.98 46.92L53.93 49.35L41.73 51.03L43.09 51L28.23 55.47L32.35 56.72L30.99 56.76L44.63 57.76L39.22 59.26L47.38 59.05L61.05 61.41L82.85 62.2L66.57 63.99L106.01 62.96L59.84 66.89L66.67 68.07L27.19 67.75L43.55 68.68L34.07 70.29L35.46 71.61L30.02 71.75L58.65 73.73L50.53 75.3L42.37 75.51L45.09 75.44L42.41 76.87L20.64 77.44L22.04 78.77L17.99 80.24L24.83 81.42L49.35 82.14L50.74 83.46L31.67 82.6L72.61 86.97L56.33 88.76L52.32 91.59L56.4 91.48L53.75 94.27L41.54 95.95L45.62 95.84L42.94 97.28L47.06 98.53L45.73 99.92L51.21 101.14L40.36 102.79L11.84 104.9L32.24 104.36L20.07 107.4L2.39 107.86Z"
+        />
+      </symbol>
+    </svg>
+
+    <div class="global-wrapper">
+      <!-- ═══ Шапка: начало ═══ -->
+      <!-- СОСТОЯНИЕ: .is-menu-open — открыто мобильное меню; .is-drop-open — открыт выпадающий список телефона/почты (ставит JS) -->
+      <header class="header" data-header>
+        <div class="container header__inner">
+          <!-- ПК (≥1200): телефон и кнопка записи -->
+          <div class="header__side header__side--left">
+            <a class="contact" href="tel:+380672636327">
+              <svg class="contact__icon" aria-hidden="true"><use href="#i-phone" /></svg>
+              <span class="contact__text">
+                <span class="contact__label">Наш&nbsp;телефон</span>
+                <span class="contact__value">+38&nbsp;(067)&nbsp;263&nbsp;63&nbsp;27</span>
+              </span>
+            </a>
+            <!-- BACKEND: ссылка на форму / страницу записи -->
+            <a class="btn-primary header__cta" href="#">Записаться на прием</a>
+          </div>
+
+          <a class="logo header__logo" href="./index.html" aria-label="Vimari косметология — на главную">
+            <svg class="logo__mark" aria-hidden="true"><use href="#i-logo" /></svg>
+            <span class="logo__subtitle">косметологія</span>
+          </a>
+
+          <!-- ПК (≥1200): Instagram, язык, почта -->
+          <div class="header__side header__side--right">
+            <!-- ЗАГЛУШКА: ссылка на профиль Instagram — заменить на реальную -->
+            <a
+              class="circle-btn header__insta"
+              href="https://www.instagram.com/"
+              target="_blank"
+              rel="noopener"
+              aria-label="Instagram Vimari"
+            >
+              <svg class="circle-btn__icon" aria-hidden="true"><use href="#i-instagram" /></svg>
+            </a>
+
+            <!-- СОСТОЯНИЕ: .is-open — список языков открыт (ставит JS) -->
+            <div class="lang" data-lang>
+              <button
+                class="lang__toggle"
+                type="button"
+                aria-expanded="false"
+                aria-controls="lang-list"
+                aria-label="Язык сайта: русский"
+                data-lang-toggle
+              >
+                <span>RU</span>
+                <svg class="lang__chevron" aria-hidden="true"><use href="#i-chevron-down" /></svg>
+              </button>
+              <!-- BACKEND: ссылки на языковые версии страницы -->
+              <ul class="lang__list" id="lang-list" hidden>
+                <li><a class="lang__item is-active" href="#" aria-current="true">RU</a></li>
+                <li><a class="lang__item" href="#" lang="uk">UA</a></li>
+              </ul>
+            </div>
+
+            <a class="contact" href="mailto:VimariCosmetology@gmail.com">
+              <svg class="contact__icon" aria-hidden="true"><use href="#i-mail" /></svg>
+              <span class="contact__text">
+                <span class="contact__label">Напишите нам</span>
+                <span class="contact__value">VimariCosmetology@gmail.com</span>
+              </span>
+            </a>
+          </div>
+
+          <!-- Мобильная шапка (<1200): круглые кнопки и бургер -->
+          <div class="header__actions">
+            <a
+              class="circle-btn header__action"
+              href="https://www.instagram.com/"
+              target="_blank"
+              rel="noopener"
+              aria-label="Instagram Vimari"
+            >
+              <svg class="circle-btn__icon circle-btn__icon--insta" aria-hidden="true"><use href="#i-instagram" /></svg>
+            </a>
+            <button
+              class="circle-btn header__action"
+              type="button"
+              aria-expanded="false"
+              aria-controls="drop-phone"
+              aria-label="Наш телефон"
+              data-drop-toggle="drop-phone"
+            >
+              <svg class="circle-btn__icon" aria-hidden="true"><use href="#i-phone" /></svg>
+            </button>
+            <button
+              class="circle-btn header__action"
+              type="button"
+              aria-expanded="false"
+              aria-controls="drop-mail"
+              aria-label="Напишите нам"
+              data-drop-toggle="drop-mail"
+            >
+              <svg class="circle-btn__icon" aria-hidden="true"><use href="#i-mail" /></svg>
+            </button>
+            <button
+              class="burger"
+              type="button"
+              aria-expanded="false"
+              aria-controls="mobile-menu"
+              aria-label="Открыть меню"
+              data-menu-toggle
+            >
+              <svg class="burger__icon burger__icon--open" aria-hidden="true"><use href="#i-burger" /></svg>
+              <svg class="burger__icon burger__icon--close" aria-hidden="true"><use href="#i-close" /></svg>
+            </button>
+          </div>
+
+          <!-- Выпадающие списки мобильной шапки (Figma 42:149, 42:197) -->
+          <div class="drop" id="drop-phone" data-drop hidden>
+            <span class="drop__label">Наш телефон</span>
+            <a class="drop__value" href="tel:+380672636327">+38&nbsp;(067)&nbsp;263&nbsp;63&nbsp;27</a>
+            <!-- BACKEND: ссылка на форму / страницу записи -->
+            <a class="btn-primary drop__cta" href="#">Записаться на прием</a>
+          </div>
+          <div class="drop" id="drop-mail" data-drop hidden>
+            <span class="drop__label">Напишите нам</span>
+            <a class="drop__value" href="mailto:VimariCosmetology@gmail.com">VimariCosmetology@gmail.com</a>
+          </div>
+        </div>
+
+        <!-- Меню ПК (≥1200) -->
+        <nav class="nav" aria-label="Основное меню">
+          <ul class="nav__list">
+            <!-- СОСТОЯНИЕ: is-active + aria-current — текущая страница, ставит бэкенд -->
+            <li>
+              <a class="nav__link is-active" href="./index.html" aria-current="page">
+                Главная<svg class="nav__underline" aria-hidden="true"><use href="#i-underline" /></svg>
+              </a>
+            </li>
+            <li>
+              <a class="nav__link" href="#">
+                Косметология<svg class="nav__underline" aria-hidden="true"><use href="#i-underline" /></svg>
+              </a>
+            </li>
+            <li>
+              <a class="nav__link" href="#">
+                Маникюр<svg class="nav__underline" aria-hidden="true"><use href="#i-underline" /></svg>
+              </a>
+            </li>
+            <li>
+              <a class="nav__link" href="#">
+                Массаж<svg class="nav__underline" aria-hidden="true"><use href="#i-underline" /></svg>
+              </a>
+            </li>
+            <li>
+              <a class="nav__link" href="#">
+                Цены<svg class="nav__underline" aria-hidden="true"><use href="#i-underline" /></svg>
+              </a>
+            </li>
+            <li>
+              <a class="nav__link" href="#">
+                Новости<svg class="nav__underline" aria-hidden="true"><use href="#i-underline" /></svg>
+              </a>
+            </li>
+            <li>
+              <a class="nav__link" href="#">
+                Контакты<svg class="nav__underline" aria-hidden="true"><use href="#i-underline" /></svg>
+              </a>
+            </li>
+          </ul>
+        </nav>
+      </header>
+
+      <!-- Затемнение под выпадающими списками мобильной шапки; клик закрывает список -->
+      <div class="overlay" data-overlay hidden></div>
+
+      <!-- Мобильное меню (Figma 42:81) -->
+      <div class="mobile-menu" id="mobile-menu" data-menu hidden>
+        <div class="mobile-menu__top">
+          <!-- BACKEND: ссылка на форму / страницу записи -->
+          <a class="btn-primary mobile-menu__cta" href="#">Записаться на прием</a>
+          <div class="mobile-menu__row">
+            <!-- BACKEND: ссылки на языковые версии; is-active — текущий язык -->
+            <div class="mobile-menu__langs">
+              <a class="pill is-active" href="#" aria-current="true">RU</a>
+              <a class="pill" href="#" lang="uk">UA</a>
+            </div>
+            <a
+              class="circle-btn mobile-menu__insta"
+              href="https://www.instagram.com/"
+              target="_blank"
+              rel="noopener"
+              aria-label="Instagram Vimari"
+            >
+              <svg class="circle-btn__icon" aria-hidden="true"><use href="#i-instagram" /></svg>
+            </a>
+          </div>
+          <div class="mobile-menu__contacts">
+            <a class="mobile-menu__phone" href="tel:+380672636327">+38&nbsp;(067)&nbsp;263&nbsp;63&nbsp;27</a>
+            <a class="mobile-menu__mail" href="mailto:VimariCosmetology@gmail.com">VimariCosmetology@gmail.com</a>
+          </div>
+        </div>
+        <nav aria-label="Мобильное меню">
+          <ul class="mobile-menu__list">
+            <li><a class="mobile-menu__link is-active" href="./index.html" aria-current="page">Главная</a></li>
+            <li>
+              <a class="mobile-menu__link" href="#"
+                >Косметология<svg class="mobile-menu__chevron" aria-hidden="true"><use href="#i-chevron" /></svg
+              ></a>
+            </li>
+            <li>
+              <a class="mobile-menu__link" href="#"
+                >Маникюр<svg class="mobile-menu__chevron" aria-hidden="true"><use href="#i-chevron" /></svg
+              ></a>
+            </li>
+            <li>
+              <a class="mobile-menu__link" href="#"
+                >Массаж<svg class="mobile-menu__chevron" aria-hidden="true"><use href="#i-chevron" /></svg
+              ></a>
+            </li>
+            <li><a class="mobile-menu__link" href="#">Цены</a></li>
+            <li><a class="mobile-menu__link" href="#">Новости</a></li>
+            <li><a class="mobile-menu__link" href="#">Контакты</a></li>
+          </ul>
+        </nav>
+      </div>
+      <!-- ═══ Шапка: конец ═══ -->
+
+      <main class="main">
+        <!-- ═══ Баннер: начало ═══ -->
+        <section class="banner" aria-label="Акции и предложения">
+          <div class="container">
+            <div class="banner__wrap" data-reveal>
+              <div class="swiper banner__slider" data-banner-slider>
+                <div class="swiper-wrapper">
+                  <!-- BACKEND: слайды баннера; шаблон — первый .banner__slide -->
+                  <div class="swiper-slide banner__slide">
+                    <div class="banner__photo">
+                      <img
+                        class="banner__img"
+                        src="./img/banner/hero-face.webp"
+                        srcset="./img/banner/hero-face-686.webp 686w, ./img/banner/hero-face.webp 1024w"
+                        sizes="(min-width: 1000px) 37vw, 100vw"
+                        width="1024"
+                        height="1024"
+                        alt="Девушка с косметическим кремом на лице среди листьев монстеры"
+                        fetchpriority="high"
+                      />
+                    </div>
+                    <div class="banner__content">
+                      <h1 class="banner__title banner__anim">
+                        <svg class="banner__paint" aria-hidden="true"><use href="#i-paint" /></svg>
+                        <span class="banner__title-text"
+                          >Индивидуальный <em class="accent-word">подход</em><br class="banner__br" /> к
+                          <b>каждому</b> клиенту</span
+                        >
+                      </h1>
+                      <p class="banner__text banner__anim">
+                        Косметологические услуги в&nbsp;нашей клинике представлены в&nbsp;широком ассортименте
+                      </p>
+                      <button
+                        class="circle-btn banner__down banner__anim"
+                        type="button"
+                        aria-label="Прокрутить к разделу «Наши услуги»"
+                        data-scroll-to="#services"
+                      >
+                        <svg class="circle-btn__icon circle-btn__icon--chevron" aria-hidden="true">
+                          <use href="#i-chevron" />
+                        </svg>
+                      </button>
+                    </div>
+                  </div>
+
+                  <!-- ЗАГЛУШКА: слайды 2–4 повторяют первый (в макете 4 полоски пагинации и только один слайд). Заменить на реальные акции -->
+                  <div class="swiper-slide banner__slide">
+                    <div class="banner__photo">
+                      <img
+                        class="banner__img"
+                        src="./img/banner/hero-face.webp"
+                        srcset="./img/banner/hero-face-686.webp 686w, ./img/banner/hero-face.webp 1024w"
+                        sizes="(min-width: 1000px) 37vw, 100vw"
+                        width="1024"
+                        height="1024"
+                        alt="Девушка с косметическим кремом на лице среди листьев монстеры"
+                        loading="lazy"
+                      />
+                    </div>
+                    <div class="banner__content">
+                      <p class="banner__title banner__anim">
+                        <svg class="banner__paint" aria-hidden="true"><use href="#i-paint" /></svg>
+                        <span class="banner__title-text"
+                          >Индивидуальный <em class="accent-word">подход</em><br class="banner__br" /> к
+                          <b>каждому</b> клиенту</span
+                        >
+                      </p>
+                      <p class="banner__text banner__anim">
+                        Косметологические услуги в&nbsp;нашей клинике представлены в&nbsp;широком ассортименте
+                      </p>
+                      <button
+                        class="circle-btn banner__down banner__anim"
+                        type="button"
+                        aria-label="Прокрутить к разделу «Наши услуги»"
+                        data-scroll-to="#services"
+                      >
+                        <svg class="circle-btn__icon circle-btn__icon--chevron" aria-hidden="true">
+                          <use href="#i-chevron" />
+                        </svg>
+                      </button>
+                    </div>
+                  </div>
+
+                  <div class="swiper-slide banner__slide">
+                    <div class="banner__photo">
+                      <img
+                        class="banner__img"
+                        src="./img/banner/hero-face.webp"
+                        srcset="./img/banner/hero-face-686.webp 686w, ./img/banner/hero-face.webp 1024w"
+                        sizes="(min-width: 1000px) 37vw, 100vw"
+                        width="1024"
+                        height="1024"
+                        alt="Девушка с косметическим кремом на лице среди листьев монстеры"
+                        loading="lazy"
+                      />
+                    </div>
+                    <div class="banner__content">
+                      <p class="banner__title banner__anim">
+                        <svg class="banner__paint" aria-hidden="true"><use href="#i-paint" /></svg>
+                        <span class="banner__title-text"
+                          >Индивидуальный <em class="accent-word">подход</em><br class="banner__br" /> к
+                          <b>каждому</b> клиенту</span
+                        >
+                      </p>
+                      <p class="banner__text banner__anim">
+                        Косметологические услуги в&nbsp;нашей клинике представлены в&nbsp;широком ассортименте
+                      </p>
+                      <button
+                        class="circle-btn banner__down banner__anim"
+                        type="button"
+                        aria-label="Прокрутить к разделу «Наши услуги»"
+                        data-scroll-to="#services"
+                      >
+                        <svg class="circle-btn__icon circle-btn__icon--chevron" aria-hidden="true">
+                          <use href="#i-chevron" />
+                        </svg>
+                      </button>
+                    </div>
+                  </div>
+
+                  <div class="swiper-slide banner__slide">
+                    <div class="banner__photo">
+                      <img
+                        class="banner__img"
+                        src="./img/banner/hero-face.webp"
+                        srcset="./img/banner/hero-face-686.webp 686w, ./img/banner/hero-face.webp 1024w"
+                        sizes="(min-width: 1000px) 37vw, 100vw"
+                        width="1024"
+                        height="1024"
+                        alt="Девушка с косметическим кремом на лице среди листьев монстеры"
+                        loading="lazy"
+                      />
+                    </div>
+                    <div class="banner__content">
+                      <p class="banner__title banner__anim">
+                        <svg class="banner__paint" aria-hidden="true"><use href="#i-paint" /></svg>
+                        <span class="banner__title-text"
+                          >Индивидуальный <em class="accent-word">подход</em><br class="banner__br" /> к
+                          <b>каждому</b> клиенту</span
+                        >
+                      </p>
+                      <p class="banner__text banner__anim">
+                        Косметологические услуги в&nbsp;нашей клинике представлены в&nbsp;широком ассортименте
+                      </p>
+                      <button
+                        class="circle-btn banner__down banner__anim"
+                        type="button"
+                        aria-label="Прокрутить к разделу «Наши услуги»"
+                        data-scroll-to="#services"
+                      >
+                        <svg class="circle-btn__icon circle-btn__icon--chevron" aria-hidden="true">
+                          <use href="#i-chevron" />
+                        </svg>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Бейдж акции поверх баннера (Figma Badge/Discount). BACKEND: текст акции -->
+              <div class="badge banner__badge">
+                <span class="badge__inner">
+                  <span class="badge__value">−20%</span>
+                  <span class="badge__caption">на маникюр</span>
+                </span>
+              </div>
+
+              <!-- Стрелка слайдера — только ПК. rewind: с последнего слайда возвращает на первый -->
+              <button class="slider-arrow banner__next" type="button" aria-label="Следующий слайд" data-banner-next>
+                <svg class="slider-arrow__icon" aria-hidden="true"><use href="#i-chevron" /></svg>
+              </button>
+            </div>
+
+            <!-- Пагинация-полоски; кнопки строит Swiper, место держим заранее (без рывка) -->
+            <div class="dots banner__dots" data-banner-dots></div>
+          </div>
+        </section>
+        <!-- ═══ Баннер: конец ═══ -->
+
+        <!-- ═══ Наши услуги: начало ═══ -->
+        <section class="services" id="services" aria-labelledby="services-title">
+          <div class="container">
+            <h2 class="services__title" id="services-title" data-reveal>
+              Наши <em class="accent-word">услуги</em>
+            </h2>
+            <!-- BACKEND: список категорий услуг; шаблон — первый <li> -->
+            <ul class="services__list">
+              <li data-reveal data-reveal-delay="0">
+                <a class="category-card" href="#">
+                  <span class="category-card__label">Косметология</span>
+                  <span class="category-card__arrow" aria-hidden="true">
+                    <svg class="category-card__icon"><use href="#i-chevron" /></svg>
+                  </span>
+                </a>
+              </li>
+              <li data-reveal data-reveal-delay="100">
+                <a class="category-card" href="#">
+                  <span class="category-card__label">Маникюр</span>
+                  <span class="category-card__arrow" aria-hidden="true">
+                    <svg class="category-card__icon"><use href="#i-chevron" /></svg>
+                  </span>
+                </a>
+              </li>
+              <li data-reveal data-reveal-delay="200">
+                <a class="category-card" href="#">
+                  <span class="category-card__label">Массаж</span>
+                  <span class="category-card__arrow" aria-hidden="true">
+                    <svg class="category-card__icon"><use href="#i-chevron" /></svg>
+                  </span>
+                </a>
+              </li>
+            </ul>
+          </div>
+        </section>
+        <!-- ═══ Наши услуги: конец ═══ -->
+      </main>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/swiper@11.2.10/swiper-bundle.min.js" defer></script>
+    <script src="./js/scripts.js?v=1" defer></script>
+  </body>
+</html>

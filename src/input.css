@@ -1,0 +1,1359 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/*
+ * Масштаб ПК: макет 1920, контент 1600 (Figma 7:14).
+ * --u — «пиксель макета»: 1px при контенте 1600, меньше — пропорционально ширине.
+ * 0.05625vw = 90vw / 1600: при lg контейнер = 90vw (поля 5vw).
+ * Тексты задаются как max(мин. размер, N × --u), чтобы на 1000–1400 не мельчали.
+ * Мобильная версия (до lg) — в пикселях макета 375 (Figma 41:61), --u = 1px.
+ */
+
+@layer base {
+  :root {
+    --ease: cubic-bezier(0.4, 0, 0.2, 1); /* States: единый easing */
+    --dur: 0.25s; /* States: единая длительность */
+    --u: 1px;
+    --pad: max(16px, 4vw); /* поле контейнера: 16px на 375 по макету */
+    --header-h: 69px; /* высота мобильной шапки (68.62 в макете), JS уточняет */
+  }
+
+  @media (min-width: 1000px) {
+    :root {
+      --u: min(1px, 0.05625vw);
+      --pad: 5vw;
+    }
+  }
+
+  html {
+    -webkit-tap-highlight-color: transparent;
+    background: #fff;
+  }
+
+  body {
+    font-size: 16px;
+    line-height: 140%;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: clip;
+  }
+
+  /* States: фокус с клавиатуры — 2px акцент, отступ 3px (у круглых повторяет форму) */
+  :focus-visible {
+    outline: 2px solid #e23c63;
+    outline-offset: 3px;
+  }
+
+  a,
+  button {
+    cursor: pointer;
+  }
+
+  em {
+    font-style: normal;
+  }
+}
+
+@layer components {
+  /* ── Каркас ── */
+  .sprite {
+    position: absolute;
+    width: 0;
+    height: 0;
+    overflow: hidden;
+  }
+
+  .global-wrapper {
+    display: flex;
+    min-height: 100vh;
+    flex-direction: column;
+  }
+
+  .container {
+    width: 100%;
+    margin-inline: auto;
+    padding-inline: var(--pad);
+  }
+
+  @media (min-width: 1000px) {
+    .container {
+      max-width: calc(1600px + 10vw); /* контент 1600 из макета + поля 5vw */
+    }
+  }
+
+  /* Акцентное слово заголовков: Marck Script, цвет акцента */
+  .accent-word {
+    font-family: 'Marck Script', cursive;
+    font-weight: 400;
+    color: #e23c63;
+  }
+
+  /* ── Кнопка «Записаться на прием» (Figma Button/Primary + States) ── */
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 999px;
+    background: #e23c63;
+    color: #fff;
+    font-weight: 600;
+    line-height: 120%;
+    white-space: nowrap;
+    user-select: none;
+    transition:
+      background-color var(--dur) var(--ease),
+      box-shadow var(--dur) var(--ease),
+      transform 0.12s var(--ease);
+  }
+
+  .btn-primary:active {
+    background: #b02849;
+    transform: scale(0.97);
+  }
+
+  @media (hover: hover) {
+    .btn-primary:hover {
+      background: #c92f55;
+      box-shadow: 0 6px 16px rgba(226, 60, 99, 0.3);
+    }
+
+    .btn-primary:hover:active {
+      background: #b02849;
+    }
+  }
+
+  /* ── Круглая кнопка с обводкой: иконки шапки, «вниз» (Figma CircleButton + States) ── */
+  .circle-btn {
+    --size: 42px;
+    --icon: 18px;
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: var(--size);
+    height: var(--size);
+    border: 1px solid #1a1a1a;
+    border-radius: 50%;
+    color: #1a1a1a;
+    transition:
+      background-color var(--dur) var(--ease),
+      color var(--dur) var(--ease),
+      border-color var(--dur) var(--ease),
+      transform 0.12s var(--ease);
+  }
+
+  .circle-btn__icon {
+    width: var(--icon);
+    height: var(--icon);
+  }
+
+  .circle-btn__icon--insta {
+    --icon: 20px; /* в мобильной шапке Instagram 20, телефон и почта 18 */
+  }
+
+  /* «Вниз»: та же стрелка, повернутая на 90° */
+  .circle-btn__icon--chevron {
+    transform: rotate(90deg);
+  }
+
+  /* СОСТОЯНИЕ: is-active — открыт выпадающий список этой кнопки (mobile) */
+  .circle-btn:active,
+  .circle-btn.is-active {
+    background: #1a1a1a;
+    color: #fff;
+  }
+
+  .circle-btn:active {
+    transform: scale(0.97);
+  }
+
+  @media (hover: hover) {
+    .circle-btn:hover {
+      background: #1a1a1a;
+      color: #fff;
+    }
+  }
+
+  /* ── Логотип ── */
+  .logo {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    color: #fd5778;
+  }
+
+  .logo__mark {
+    width: 108px;
+    height: 28.4px; /* пропорция svg 259×69 */
+  }
+
+  .logo__subtitle {
+    margin-top: -2px;
+    padding-left: 7px; /* в макете подпись сдвинута вправо на 7px */
+    font-family: 'PT Serif', serif;
+    font-size: 11px;
+    line-height: 15px;
+    letter-spacing: 0.06em;
+    color: #494949;
+  }
+
+  /* ── Шапка: мобильная (до 1200) ── */
+  .header {
+    position: sticky;
+    top: 0;
+    z-index: 110;
+    background: #fff;
+  }
+
+  .header__inner {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 68px;
+    padding-block: 12px;
+  }
+
+  .header__logo {
+    padding-top: 3px;
+  }
+
+  .header__side,
+  .nav {
+    display: none;
+  }
+
+  .header__actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-right: -6px; /* бургер 44 с иконкой 32: визуально край иконки на поле 16 (в макете padding-right 10) */
+  }
+
+  .burger {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    color: #1a1a1a;
+    transition: opacity var(--dur) var(--ease);
+  }
+
+  .burger:active {
+    opacity: 0.6; /* States: нажатие бургера */
+  }
+
+  .burger__icon {
+    grid-area: 1 / 1;
+    width: 32px;
+    height: 32px;
+    transition:
+      opacity 0.2s var(--ease),
+      transform 0.2s var(--ease);
+  }
+
+  /* States: бургер сменяется крестиком через crossfade 200ms */
+  .burger__icon--close {
+    opacity: 0;
+    transform: rotate(-45deg);
+  }
+
+  .header.is-menu-open .burger__icon--open {
+    opacity: 0;
+    transform: rotate(45deg);
+  }
+
+  .header.is-menu-open .burger__icon--close {
+    opacity: 1;
+    transform: none;
+  }
+
+  /* ── Выпадающие списки телефона и почты (mobile, Figma 42:149 / 42:197) ── */
+  .drop {
+    position: absolute;
+    top: calc(100% + 4px); /* 72.42 − 68.62 по макету */
+    right: var(--pad); /* поля 16 по макету: у header__inner свои padding */
+    z-index: 2;
+    display: flex;
+    width: calc(100% - 2 * var(--pad));
+    max-width: 400px;
+    flex-direction: column;
+    gap: 6px;
+    padding: 18px 20px 20px;
+    border-radius: 20px;
+    background: #fff;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.14);
+    opacity: 0;
+    transform: translateY(-6px);
+    transition:
+      opacity var(--dur) var(--ease),
+      transform var(--dur) var(--ease);
+  }
+
+  .drop[hidden] {
+    display: none;
+  }
+
+  .drop.is-open {
+    opacity: 1;
+    transform: none;
+  }
+
+  .drop__label {
+    font-size: 12px;
+    line-height: 15px;
+    color: #767676;
+  }
+
+  .drop__value {
+    align-self: flex-start;
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 22px;
+    overflow-wrap: anywhere;
+    transition: color var(--dur) var(--ease);
+  }
+
+  .drop__value:active {
+    color: #c92f55;
+  }
+
+  .drop__cta {
+    min-height: 46px;
+    margin-top: 14px; /* в макете Spacer 8 + два gap по 6 = 20 от телефона */
+    padding-inline: 20px;
+    font-size: 14px;
+  }
+
+  /* Затемнение под выпадающими списками (Figma Overlay: #1A1A1A 35%) */
+  .overlay {
+    position: fixed;
+    inset: var(--header-h) 0 0;
+    z-index: 100;
+    background: rgba(26, 26, 26, 0.35);
+    opacity: 0;
+    transition: opacity var(--dur) var(--ease);
+  }
+
+  .overlay[hidden] {
+    display: none;
+  }
+
+  .overlay.is-open {
+    opacity: 1;
+  }
+
+  /* ── Мобильное меню (Figma 42:81) ── */
+  .mobile-menu {
+    position: fixed;
+    inset: var(--header-h) 0 0;
+    z-index: 105;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background: #fff;
+    opacity: 0;
+    transform: translateY(-8px);
+    transition:
+      opacity 0.3s var(--ease),
+      transform 0.3s var(--ease);
+  }
+
+  .mobile-menu[hidden] {
+    display: none;
+  }
+
+  .mobile-menu.is-open {
+    opacity: 1;
+    transform: none;
+  }
+
+  .mobile-menu__top {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 12px 24px 20px;
+    border-bottom: 1px solid #eee;
+  }
+
+  .mobile-menu__cta {
+    min-height: 50px;
+    padding-inline: 20px;
+    font-size: 15px;
+  }
+
+  .mobile-menu__row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .mobile-menu__langs {
+    display: flex;
+    gap: 8px;
+  }
+
+  .pill {
+    display: inline-flex;
+    min-width: 54px;
+    min-height: 34px;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 16px;
+    border: 1px solid #1a1a1a;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 16px;
+    transition:
+      background-color var(--dur) var(--ease),
+      color var(--dur) var(--ease);
+  }
+
+  /* СОСТОЯНИЕ: is-active — текущий язык, ставит бэкенд */
+  .pill.is-active,
+  .pill:active {
+    background: #1a1a1a;
+    color: #fff;
+  }
+
+  .mobile-menu__insta {
+    --size: 36px;
+  }
+
+  .mobile-menu__contacts {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+  }
+
+  .mobile-menu__phone {
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 20px;
+    transition: color var(--dur) var(--ease);
+  }
+
+  .mobile-menu__mail {
+    font-size: 14px;
+    line-height: 17px;
+    color: #767676;
+    transition: color var(--dur) var(--ease);
+  }
+
+  .mobile-menu__phone:active,
+  .mobile-menu__mail:active {
+    color: #c92f55;
+  }
+
+  .mobile-menu__list {
+    padding: 4px 24px 24px;
+  }
+
+  .mobile-menu__link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-block: 14px;
+    border-bottom: 1px solid #eee;
+    font-size: 20px;
+    font-weight: 500;
+    line-height: 24px;
+    transition: color var(--dur) var(--ease);
+  }
+
+  .mobile-menu__link.is-active,
+  .mobile-menu__link:active {
+    color: #e23c63;
+  }
+
+  .mobile-menu__chevron {
+    width: 18px;
+    height: 18px;
+  }
+
+  /* ── Шапка ПК (≥1200, Figma 7:15 и 7:46) ── */
+  @media (min-width: 1200px) {
+    .header {
+      position: relative;
+      background: transparent; /* бейдж баннера заходит на шапку (top −28) */
+    }
+
+    .header__inner {
+      align-items: center;
+      min-height: 0;
+      padding-top: calc(14 * var(--u));
+      padding-bottom: 0;
+    }
+
+    .header__logo {
+      padding: 0 0 calc(7 * var(--u));
+    }
+
+    .logo__mark {
+      width: calc(258.5 * var(--u));
+      height: calc(68 * var(--u));
+    }
+
+    .logo__subtitle {
+      margin-top: calc(-3 * var(--u));
+      padding-left: calc(17 * var(--u));
+      font-size: calc(25 * var(--u));
+      line-height: calc(33 * var(--u));
+    }
+
+    .header__side {
+      display: flex;
+      align-items: center;
+      padding-bottom: calc(7 * var(--u));
+    }
+
+    .header__side--left {
+      gap: calc(27.2 * var(--u));
+    }
+
+    .header__side--right {
+      gap: calc(32.65 * var(--u));
+    }
+
+    .header__actions,
+    .drop,
+    .overlay,
+    .mobile-menu {
+      display: none;
+    }
+
+    .header__cta {
+      min-height: max(44px, calc(54.4 * var(--u)));
+      padding-inline: max(18px, calc(27.2 * var(--u)));
+      font-size: max(14px, calc(18 * var(--u)));
+    }
+
+    .header__insta {
+      --size: max(40px, calc(49 * var(--u)));
+      --icon: max(20px, calc(24.5 * var(--u)));
+      border-width: max(1px, calc(1.36 * var(--u)));
+    }
+
+    .nav {
+      display: block;
+    }
+  }
+
+  /* Контакт в шапке ПК: иконка + подпись + значение */
+  .contact {
+    display: flex;
+    align-items: center;
+    gap: max(10px, calc(16.3 * var(--u)));
+  }
+
+  .contact__icon {
+    width: max(24px, calc(32.65 * var(--u)));
+    height: max(24px, calc(32.65 * var(--u)));
+    flex-shrink: 0;
+  }
+
+  .contact__text {
+    display: flex;
+    flex-direction: column;
+    gap: calc(2.7 * var(--u));
+  }
+
+  .contact__label {
+    font-size: max(12px, calc(16 * var(--u)));
+    line-height: 1.25;
+    color: #767676;
+  }
+
+  .contact__value {
+    font-size: max(14px, calc(20 * var(--u)));
+    font-weight: 600;
+    line-height: 1.2;
+    white-space: nowrap;
+    transition: color var(--dur) var(--ease);
+  }
+
+  /* States: текстовые ссылки — hover акцент, нажатие темнее */
+  .contact:active .contact__value {
+    color: #c92f55;
+  }
+
+  @media (hover: hover) {
+    .contact:hover .contact__value,
+    .drop__value:hover,
+    .mobile-menu__phone:hover,
+    .mobile-menu__mail:hover {
+      color: #e23c63;
+    }
+  }
+
+  /* Язык ПК: «RU ˅» + выпадающий список */
+  .lang {
+    position: relative;
+  }
+
+  .lang__toggle {
+    display: flex;
+    align-items: center;
+    gap: calc(5.44 * var(--u));
+    font-size: max(14px, calc(19 * var(--u)));
+    font-weight: 600;
+    line-height: 1.2;
+    transition: color var(--dur) var(--ease);
+  }
+
+  .lang__chevron {
+    width: max(14px, calc(19 * var(--u)));
+    height: max(14px, calc(19 * var(--u)));
+    transition: transform var(--dur) var(--ease);
+  }
+
+  .lang.is-open .lang__chevron {
+    transform: rotate(180deg);
+  }
+
+  /* ЗАКАЗЧИК: в макете нет открытого списка языков — сделан в стиле выпадашек мобильной шапки */
+  .lang__list {
+    position: absolute;
+    top: calc(100% + 10px);
+    left: -16px;
+    z-index: 5;
+    display: flex;
+    min-width: 88px;
+    flex-direction: column;
+    padding: 8px;
+    border-radius: 16px;
+    background: #fff;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.14);
+    opacity: 0;
+    transform: translateY(-6px);
+    transition:
+      opacity var(--dur) var(--ease),
+      transform var(--dur) var(--ease);
+  }
+
+  .lang__list[hidden] {
+    display: none;
+  }
+
+  .lang.is-open .lang__list {
+    opacity: 1;
+    transform: none;
+  }
+
+  .lang__item {
+    display: block;
+    padding: 6px 8px;
+    border-radius: 8px;
+    font-size: max(14px, calc(19 * var(--u)));
+    font-weight: 600;
+    transition: color var(--dur) var(--ease);
+  }
+
+  .lang__item.is-active {
+    color: #e23c63;
+  }
+
+  @media (hover: hover) {
+    .lang__toggle:hover,
+    .lang__item:hover {
+      color: #e23c63;
+    }
+  }
+
+  /* Меню ПК (Figma Navigation 7:46, NavItem + States) */
+  .nav__list {
+    display: flex;
+    justify-content: center;
+    gap: max(24px, calc(76.19 * var(--u)));
+    padding: calc(24 * var(--u)) 0 calc(26 * var(--u));
+  }
+
+  .nav__link {
+    position: relative;
+    display: block;
+    padding-bottom: calc(5.44 * var(--u) + max(6px, calc(8.16 * var(--u)))); /* текст + отступ 5.44 + линия */
+    font-size: max(16px, calc(22 * var(--u)));
+    font-weight: 500;
+    line-height: 1.23;
+    white-space: nowrap;
+    transition: color var(--dur) var(--ease);
+  }
+
+  /* States: подчёркивание не «рисуется» по ширине — проявляется и подтягивается снизу */
+  .nav__underline {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%; /* absolute: у svg без размеров ширина 300px растягивала пункты */
+    height: max(6px, calc(8.16 * var(--u)));
+    color: #e23c63;
+    opacity: 0;
+    transform: translateY(4px);
+    transition:
+      opacity var(--dur) var(--ease),
+      transform var(--dur) var(--ease);
+  }
+
+  /* СОСТОЯНИЕ: is-active — текущая страница, ставит бэкенд */
+  .nav__link.is-active {
+    color: #e23c63;
+  }
+
+  .nav__link.is-active .nav__underline {
+    opacity: 1;
+    transform: none;
+  }
+
+  @media (hover: hover) {
+    .nav__link:hover {
+      color: #e23c63;
+    }
+
+    .nav__link:hover .nav__underline {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  /* ── Баннер: мобильный (Figma 41:79) ── */
+  .banner {
+    padding-top: 4px;
+  }
+
+  .banner__wrap {
+    position: relative;
+  }
+
+  .banner__slider {
+    border-radius: 28px;
+  }
+
+  .banner__slide {
+    display: flex;
+    height: auto; /* fade-слайды одной высоты — по самому высокому */
+    flex-direction: column;
+    overflow: hidden;
+    border-radius: 28px;
+    background: #ffe7ef;
+  }
+
+  .banner__photo {
+    position: relative;
+    height: min(calc((100vw - 2 * var(--pad)) * 0.875), 420px); /* 343×300 по макету */
+    overflow: hidden;
+  }
+
+  .banner__img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 30%;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+
+  .banner__content {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+    padding: 22px 24px 28px;
+  }
+
+  .banner__title {
+    position: relative;
+    max-width: 330px; /* перенос как в макете: «Индивидуальный / подход к каждому / клиенту» */
+    font-size: 27px;
+    font-weight: 300;
+    line-height: 1.22; /* без %: у «подход» (40px) строка считается от своего размера, как в макете */
+  }
+
+  .banner__title b {
+    font-weight: 700;
+  }
+
+  .banner__title .accent-word {
+    font-size: 40px;
+  }
+
+  .banner__title-text {
+    position: relative;
+  }
+
+  /* Мазок кистью за второй строкой (Figma Paint stroke 41:89: −18, 58, повёрнут на 1.5°) */
+  .banner__paint {
+    position: absolute;
+    top: 50px;
+    left: -18px;
+    width: 302px;
+    height: 63px;
+    color: #fff;
+    pointer-events: none;
+  }
+
+  .banner__br {
+    display: none;
+  }
+
+  .banner__text {
+    max-width: 420px;
+    font-size: 14px;
+    line-height: 155%;
+    color: #444;
+  }
+
+  .banner__down {
+    --size: 44px;
+    --icon: 19.56px;
+    border-width: 1.22px;
+  }
+
+  /* Бейдж акции (Figma Badge/Discount: повернут на 12°, тень акцентом) */
+  .badge {
+    position: absolute;
+    z-index: 5;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: #e23c63;
+    color: #fff;
+    pointer-events: none;
+  }
+
+  .badge__inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    transform: rotate(12deg);
+  }
+
+  .badge__value {
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
+  .badge__caption {
+    font-weight: 600;
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+
+  .banner__badge {
+    top: 22px;
+    right: 15px;
+    width: 81px;
+    height: 81px;
+    box-shadow: 0 7.8px 18.72px rgba(226, 60, 99, 0.3);
+    animation: badge-float 4s var(--ease) 1.2s infinite;
+  }
+
+  .banner__badge .badge__value {
+    font-size: 22px;
+  }
+
+  .banner__badge .badge__caption {
+    margin-top: 1.5px;
+    font-size: 9px;
+  }
+
+  /* Стрелка слайдера — только ПК */
+  .slider-arrow {
+    display: none;
+  }
+
+  /* Пагинация-полоски (Figma Slider dots + States) */
+  .dots {
+    display: flex;
+    min-height: calc(24px + 18px + 26px - 21px); /* место под полоски до запуска Swiper: без рывка */
+    justify-content: center;
+    gap: 6px;
+    padding: 7.5px 0 15.5px; /* 18 / 26 по макету минус (24 − 3) / 2 — область клика выше линии */
+  }
+
+  .dots__item {
+    position: relative;
+    width: 28px;
+    height: 24px; /* States: область клика 24px, сама линия 3px */
+  }
+
+  .dots__item::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 0;
+    width: 100%;
+    height: 3px;
+    border-radius: 3px;
+    background: #ddd;
+    transform: translateY(-50%);
+    transition: background-color var(--dur) var(--ease);
+  }
+
+  .dots__item.is-active::before {
+    background: #1a1a1a;
+  }
+
+  @media (hover: hover) {
+    .dots__item:not(.is-active):hover::before {
+      background: #9e9e9e;
+    }
+  }
+
+  /* 1000–1199: шапка мобильная и непрозрачная — место под бейдж, заходящий выше баннера */
+  @media (min-width: 1000px) and (max-width: 1199px) {
+    .banner.banner {
+      padding-top: 20px;
+    }
+  }
+
+  /* ── Баннер ПК (≥1000, Figma 7:75) ── */
+  @media (min-width: 1000px) {
+    .banner {
+      padding-top: 0;
+    }
+
+    .banner__slider,
+    .banner__slide {
+      border-radius: calc(54.4 * var(--u));
+    }
+
+    .banner__slide {
+      position: relative;
+      min-height: calc(661.2 * var(--u));
+      flex-direction: row;
+      align-items: center;
+    }
+
+    /* Фото справа: 714×714 в макете, прижато к правому краю и к верху */
+    .banner__photo {
+      position: absolute;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: calc(714.3 * var(--u));
+      height: auto;
+    }
+
+    .banner__img {
+      position: absolute;
+      top: 0;
+      right: 0;
+      height: max(calc(714.3 * var(--u)), 100%);
+      object-position: center top;
+    }
+
+    /* Растушёвка левого края фото в цвет баннера (Figma Left fade 7:78, 143px) */
+    .banner__photo::after {
+      content: '';
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: calc(142.9 * var(--u));
+      background: linear-gradient(90deg, #ffe7ef, rgba(255, 231, 239, 0));
+    }
+
+    .banner__content {
+      position: relative;
+      z-index: 1;
+      gap: calc(32.65 * var(--u));
+      padding: calc(66 * var(--u)) 0 calc(48 * var(--u)) calc(98 * var(--u)); /* верх текста на 164.6 от края баннера */
+    }
+
+    .banner__title {
+      max-width: none;
+      font-size: max(28px, calc(52 * var(--u)));
+      line-height: 125%;
+      white-space: nowrap;
+    }
+
+    .banner__title .accent-word {
+      font-size: max(42px, calc(79 * var(--u)));
+    }
+
+    .banner__br {
+      display: inline;
+    }
+
+    /* Figma 7:81: −46, 60, 639×117, повёрнут на 1.5° → рамка svg 643×134 */
+    /* в em от кегля заголовка (52): мазок масштабируется вместе с текстом, в т.ч. когда сработал минимум 28px */
+    .banner__paint {
+      top: 0.827em; /* 43 / 52 */
+      left: -0.885em; /* −46 / 52 */
+      width: 12.365em; /* 643 / 52 */
+      height: 2.577em; /* 134 / 52 */
+    }
+
+    .banner__text {
+      max-width: max(380px, calc(544 * var(--u)));
+      font-size: max(15px, calc(22 * var(--u)));
+      line-height: 160%;
+    }
+
+    .banner__down {
+      --size: max(40px, calc(49 * var(--u)));
+      --icon: max(18px, calc(21.8 * var(--u)));
+      border-width: max(1px, calc(1.36 * var(--u)));
+    }
+
+    .banner__badge {
+      top: calc(-28 * var(--u));
+      right: 0;
+      width: calc(141.5 * var(--u));
+      height: calc(141.5 * var(--u));
+      box-shadow: 0 calc(13.6 * var(--u)) calc(32.65 * var(--u)) rgba(226, 60, 99, 0.3);
+    }
+
+    .banner__badge .badge__value {
+      font-size: calc(38 * var(--u));
+    }
+
+    .banner__badge .badge__caption {
+      margin-top: calc(2.7 * var(--u));
+      font-size: calc(15 * var(--u));
+    }
+
+    /* Стрелка (Figma SliderArrow 7:98): центр на правом краю баннера */
+    .slider-arrow {
+      position: absolute;
+      top: 50%;
+      right: calc(-38 * var(--u));
+      z-index: 5;
+      display: grid;
+      width: max(48px, calc(76.2 * var(--u)));
+      height: max(48px, calc(76.2 * var(--u)));
+      place-items: center;
+      border-radius: 50%;
+      background: #fff;
+      color: #1a1a1a;
+      box-shadow: 0 calc(8.16 * var(--u)) calc(24.5 * var(--u)) rgba(0, 0, 0, 0.12);
+      transform: translateY(-50%);
+      transition:
+        background-color var(--dur) var(--ease),
+        box-shadow var(--dur) var(--ease),
+        color var(--dur) var(--ease),
+        transform 0.12s var(--ease);
+    }
+
+    .slider-arrow__icon {
+      width: max(20px, calc(29.9 * var(--u)));
+      height: max(20px, calc(29.9 * var(--u)));
+    }
+
+    .slider-arrow:active {
+      background: #1a1a1a;
+      color: #fff;
+      transform: translateY(-50%) scale(0.97);
+    }
+
+    @media (hover: hover) {
+      .slider-arrow:hover {
+        background: #1a1a1a;
+        color: #fff;
+        box-shadow: 0 calc(13.6 * var(--u)) calc(32.65 * var(--u)) rgba(0, 0, 0, 0.2);
+      }
+    }
+
+    .dots {
+      min-height: calc(85.6 * var(--u)); /* 40.8 + 4 + 40.8 по макету */
+      gap: calc(10.88 * var(--u));
+      padding-block: calc((85.6 * var(--u) - 24px) / 2);
+    }
+
+    .dots__item {
+      width: calc(54.4 * var(--u));
+    }
+
+    .dots__item::before {
+      height: max(3px, calc(4 * var(--u)));
+      border-radius: calc(4 * var(--u));
+    }
+  }
+
+  /* ── Наши услуги (Figma Services 7:107 / 41:100) ── */
+  .services {
+    padding: 36px 0 48px;
+    border-radius: 40px 40px 0 0;
+    background: #eef3ec;
+  }
+
+  .services__title {
+    margin-bottom: 20px;
+    font-size: 28px;
+    font-weight: 300;
+    line-height: 1.22;
+    text-align: center;
+  }
+
+  .services__title .accent-word {
+    font-size: 42px;
+  }
+
+  .services__list {
+    display: grid;
+    gap: 12px;
+  }
+
+  .category-card {
+    display: flex;
+    min-height: 60px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    padding: 12px 20px 12px 28px;
+    border: 1px solid #1a1a1a;
+    border-radius: 999px;
+    background: #fff;
+    color: #1a1a1a;
+    transition:
+      background-color var(--dur) var(--ease),
+      color var(--dur) var(--ease),
+      border-color var(--dur) var(--ease),
+      transform 0.12s var(--ease);
+  }
+
+  .category-card__label {
+    font-size: 17px;
+    font-weight: 600;
+    line-height: 1.22;
+  }
+
+  .category-card__arrow {
+    display: grid;
+    width: 36px;
+    height: 36px;
+    flex-shrink: 0;
+    place-items: center;
+    border: 1px solid currentColor;
+    border-radius: 50%;
+    transition:
+      background-color var(--dur) var(--ease),
+      border-color var(--dur) var(--ease),
+      color var(--dur) var(--ease);
+  }
+
+  .category-card__icon {
+    width: 16px;
+    height: 16px;
+  }
+
+  /* States: hover — тёмная карточка, белый круг с тёмной стрелкой; стрелка не двигается */
+  .category-card:active {
+    background: #1a1a1a;
+    color: #fff;
+    transform: scale(0.97);
+  }
+
+  .category-card:active .category-card__arrow {
+    border-color: #fff;
+    background: #fff;
+    color: #1a1a1a;
+  }
+
+  @media (hover: hover) {
+    .category-card:hover {
+      background: #1a1a1a;
+      color: #fff;
+    }
+
+    .category-card:hover .category-card__arrow {
+      border-color: #fff;
+      background: #fff;
+      color: #1a1a1a;
+    }
+  }
+
+  @media (min-width: 768px) {
+    .services__list {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 1000px) {
+    .services {
+      padding: calc(60 * var(--u)) 0 calc(136 * var(--u));
+      border-radius: calc(96 * var(--u)) calc(96 * var(--u)) 0 0;
+    }
+
+    .services__title {
+      margin-bottom: calc(38 * var(--u));
+      font-size: max(30px, calc(49 * var(--u)));
+    }
+
+    .services__title .accent-word {
+      font-size: max(44px, calc(73 * var(--u)));
+    }
+
+    .services__list {
+      grid-template-columns: repeat(3, max(240px, calc(375.5 * var(--u))));
+      justify-content: center;
+      gap: max(12px, calc(21.77 * var(--u)));
+    }
+
+    .category-card {
+      min-height: max(60px, calc(81.6 * var(--u)));
+      gap: max(18px, calc(24.5 * var(--u)));
+      padding: calc(16.3 * var(--u)) max(20px, calc(27.2 * var(--u))) calc(16.3 * var(--u))
+        max(28px, calc(38.1 * var(--u)));
+      border-width: max(1px, calc(1.36 * var(--u)));
+    }
+
+    .category-card__label {
+      font-size: max(17px, calc(23 * var(--u)));
+    }
+
+    .category-card__arrow {
+      width: max(36px, calc(49 * var(--u)));
+      height: max(36px, calc(49 * var(--u)));
+      border-width: max(1px, calc(1.36 * var(--u)));
+    }
+
+    .category-card__icon {
+      width: max(16px, calc(21.8 * var(--u)));
+      height: max(16px, calc(21.8 * var(--u)));
+    }
+  }
+
+  /* ── Анимации появления ── */
+  /* Прячем только при работающем JS (класс js ставит скрипт в <head>) */
+  .js [data-reveal] {
+    opacity: 0;
+    transform: translateY(24px);
+    transition:
+      opacity 0.7s var(--ease),
+      transform 0.7s var(--ease);
+  }
+
+  .js [data-reveal='fade'] {
+    transform: none;
+  }
+
+  .js [data-reveal].is-visible {
+    opacity: 1;
+    transform: none;
+  }
+
+  /* Бейдж «выпрыгивает» после появления баннера, потом плавно покачивается */
+  .js .banner__badge {
+    opacity: 0;
+    transform: scale(0.6);
+    transition:
+      opacity 0.5s var(--ease) 0.35s,
+      transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) 0.35s;
+  }
+
+  .js .banner__wrap.is-visible .banner__badge {
+    opacity: 1;
+    transform: none;
+  }
+
+  /* Смена слайда: crossfade (Swiper), тексты нового слайда поднимаются, фото слегка «наезжает».
+     СОСТОЯНИЕ: has-changed на слайдере — ставит JS после первой смены, чтобы не мигать при загрузке */
+  .banner__slider.has-changed .swiper-slide-active .banner__anim {
+    animation: fade-up 0.7s var(--ease) both;
+  }
+
+  .banner__slider.has-changed .swiper-slide-active .banner__text {
+    animation-delay: 0.1s;
+  }
+
+  .banner__slider.has-changed .swiper-slide-active .banner__down {
+    animation-delay: 0.2s;
+  }
+
+  .banner__slider.has-changed .swiper-slide-active .banner__img {
+    animation: photo-in 1.2s var(--ease) both;
+  }
+}
+
+/* Keyframes и библиотеки — вне @layer */
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes photo-in {
+  from {
+    transform: scale(1.06);
+  }
+
+  to {
+    transform: none;
+  }
+}
+
+@keyframes badge-float {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+
+  50% {
+    translate: 0 -6px;
+  }
+}
+
+/* ── Swiper: базовые правила в своём CSS — CSS библиотеки грузится асинхронно (§14.11) ── */
+.swiper {
+  position: relative;
+  z-index: 1;
+  overflow: hidden;
+}
+
+.swiper-wrapper {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  width: 100%;
+  box-sizing: content-box;
+}
+
+.swiper-slide {
+  position: relative;
+  width: 100%;
+  flex-shrink: 0;
+}
+
+.swiper-fade .swiper-slide {
+  pointer-events: none;
+  transition-property: opacity;
+}
+
+.swiper-fade .swiper-slide-active {
+  pointer-events: auto;
+}
+
+/* До запуска Swiper виден только первый слайд — раскладка как после запуска */
+.banner__slider:not(.swiper-initialized) .swiper-slide:not(:first-child) {
+  display: none;
+}
+
+/* Swiper рисует свои стрелки/точки по умолчанию — наши стилизуются выше */
+.dots.swiper-pagination-lock,
+.slider-arrow.swiper-button-lock {
+  display: none;
+}
+
+/* States: prefers-reduced-motion — без анимаций.
+   !important: перебиваем все переходы и анимации компонентов и библиотеки */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .js [data-reveal],
+  .js .banner__badge {
+    opacity: 1;
+    transform: none;
+  }
+}

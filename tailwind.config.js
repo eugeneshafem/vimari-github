@@ -1,4 +1,5 @@
 /** @type {import('tailwindcss').Config} */
+// Токены Vimari — из UI-кита Figma (Colors 49:129, Typography 49:204, States 56:129).
 module.exports = {
   // relative: пути считаются от этого файла, а не от папки, где запущена сборка
   content: { relative: true, files: ['./*.html', './js/scripts.js'] },
@@ -6,65 +7,54 @@ module.exports = {
     screens: {
       sm: '576px',
       md: '768px',
-      lg: '1000px',
-      midlg: '1200px',
+      lg: '1000px', // главный брейкпоинт: мобильная ↔ десктопная раскладка баннера и услуг
+      midlg: '1200px', // шапка ПК: ниже 1200 ряд контактов не помещается — мобильная шапка с бургером
       xl: '1300px',
       xxl: '1460px',
       xxxl: '1600px',
       xxxxl: '1700px',
       'max-lg': { max: '999px' },
+      'max-midlg': { max: '1199px' },
     },
     container: false,
     extend: {
-      transitionDuration: { DEFAULT: '300ms' }, // hover по правилам md: 300 мс
       colors: {
-        // состояния из UI-кита: DEFAULT → hover → active (темнеют слева направо)
-        plum: { DEFAULT: '#3F2537', hover: '#2E1A28', active: '#1F0E18' },
-        berry: '#B0345C',
-        rose: { DEFAULT: '#EFCAD0', hover: '#E6B8C1', active: '#D9A3AE' },
-        blush: '#FFF1F3',
-        cream: { DEFAULT: '#F5EDE6', hover: '#EDE0D5', active: '#E3D2C4' },
-        ivory: '#FFFAF7',
-        muted: '#CBCBCB',
-        line: '#EAEAEA',
-        success: '#2E9E5B',
-        error: '#E0412F',
+        ink: '#1A1A1A', // color/ink — основной текст, иконки, обводки
+        muted: '#767676', // color/muted — подписи
+        // color/accent + состояния кнопки из States: hover → active
+        accent: { DEFAULT: '#E23C63', hover: '#C92F55', active: '#B02849' },
+        logo: '#FD5778', // color/logo
+        banner: '#FFE7EF', // color/banner — фон баннера
+        sage: '#EEF3EC', // color/sage — фон «Наши услуги»
+        secondary: '#444444', // text/secondary — описание в баннере
+        subtitle: '#494949', // logo/subtitle — «косметологія»
+        divider: '#EEEEEE', // line/divider — разделители в мобильном меню
+        dot: { DEFAULT: '#DDDDDD', hover: '#9E9E9E' }, // pagination/inactive и hover полоски
       },
       fontFamily: {
         primary: ['Montserrat', 'sans-serif'],
-        secondary: ['"RF Dewi Expanded"', 'sans-serif'],
+        script: ['"Marck Script"', 'cursive'], // акцентные слова заголовков
+        serif: ['"PT Serif"', 'serif'], // подпись логотипа
       },
       fontSize: {
-        10: '10px',
         11: '11px',
         12: '12px',
         13: '13px',
         14: '14px',
         15: '15px',
         16: '16px',
+        17: '17px',
         18: '18px',
-        19: '19px',
         20: '20px',
-        22: '22px',
-        24: '24px',
-        26: '26px',
-        30: '30px',
-        35: '35px',
-        40: '40px',
       },
       lineHeight: {
         100: '100%',
-        110: '110%',
         120: '120%',
+        122: '122%',
         125: '125%',
-        130: '130%',
         140: '140%',
-        150: '150%',
         155: '155%',
         160: '160%',
-        165: '165%',
-        170: '170%',
-        175: '175%',
       },
       spacing: {
         xxs: '4px',
@@ -76,44 +66,20 @@ module.exports = {
         lg: '32px',
         xl: '40px',
         xxl: '48px',
-        '56px': '56px',
-        '64px': '64px',
-        '80px': '80px',
-        '96px': '96px',
-        '120px': '120px',
-      },
-      borderRadius: {
-        8: '8px',
-        12: '12px',
-        16: '16px',
-        18: '18px',
-        20: '20px',
-        22: '22px',
-        24: '24px',
-        25: '25px', // карточки товаров и отзывов, баннеры (ПК)
-        28: '28px', // фон блока «Бренди» (моб.)
-        32: '32px',
-        35: '35px', // шапка (ПК)
-        60: '60px',
-        75: '75px', // фон «Бренди» и футер (ПК)
       },
       zIndex: {
         1: '1',
         2: '2',
-        3: '3',
         5: '5',
         100: '100',
         110: '110',
         120: '120',
-        130: '130',
-        200: '200',
-        300: '300',
       },
-      keyframes: {
-        toastIn: {
-          '0%': { opacity: '0', transform: 'translate3d(0,-12px,0)' },
-          '100%': { opacity: '1', transform: 'translate3d(0,0,0)' },
-        },
+      transitionTimingFunction: {
+        DEFAULT: 'cubic-bezier(0.4, 0, 0.2, 1)', // --ease из States
+      },
+      transitionDuration: {
+        DEFAULT: '250ms', // --dur из States
       },
     },
   },
