@@ -1,6 +1,7 @@
 /** @type {import('tailwindcss').Config} */
 module.exports = {
-  content: ['./*.html', './js/scripts.js'],
+  // relative: пути считаются от этого файла, а не от папки, где запущена сборка
+  content: { relative: true, files: ['./*.html', './js/scripts.js'] },
   theme: {
     screens: {
       sm: '576px',
