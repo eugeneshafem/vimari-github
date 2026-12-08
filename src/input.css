@@ -14,6 +14,9 @@
   :root {
     --ease: cubic-bezier(0.4, 0, 0.2, 1); /* States: единый easing */
     --dur: 0.25s; /* States: единая длительность */
+    /* Кнопки с заливкой при наведении: цвет иконки/текста меняется мгновенно на середине заливки.
+       Плавный переход цвета давал «блик» — на середине фон и иконка одного серого, иконка пропадала */
+    --swap: calc(var(--dur) / 2);
     --u: 1px;
     --pad: max(16px, 4vw); /* поле контейнера: 16px на 375 по макету */
     --header-h: 69px; /* высота мобильной шапки (68.62 в макете), JS уточняет */
@@ -137,7 +140,7 @@
     color: #1a1a1a;
     transition:
       background-color var(--dur) var(--ease),
-      color var(--dur) var(--ease),
+      color 0s linear var(--swap),
       border-color var(--dur) var(--ease),
       transform 0.12s var(--ease);
   }
@@ -407,7 +410,7 @@
     line-height: 16px;
     transition:
       background-color var(--dur) var(--ease),
-      color var(--dur) var(--ease);
+      color 0s linear var(--swap);
   }
 
   /* СОСТОЯНИЕ: is-active — текущий язык, ставит бэкенд */
@@ -1031,7 +1034,7 @@
       transition:
         background-color var(--dur) var(--ease),
         box-shadow var(--dur) var(--ease),
-        color var(--dur) var(--ease),
+        color 0s linear var(--swap),
         transform 0.12s var(--ease);
     }
 
@@ -1107,7 +1110,7 @@
     color: #1a1a1a;
     transition:
       background-color var(--dur) var(--ease),
-      color var(--dur) var(--ease),
+      color 0s linear var(--swap),
       border-color var(--dur) var(--ease),
       transform 0.12s var(--ease);
   }
@@ -1129,7 +1132,7 @@
     transition:
       background-color var(--dur) var(--ease),
       border-color var(--dur) var(--ease),
-      color var(--dur) var(--ease);
+      color 0s linear var(--swap);
   }
 
   .category-card__icon {
