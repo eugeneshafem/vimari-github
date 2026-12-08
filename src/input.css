@@ -129,6 +129,8 @@
   .circle-btn {
     --size: 42px;
     --icon: 18px;
+    position: relative;
+    isolation: isolate; /* заливка ::before лежит под иконкой, но над фоном страницы */
     display: inline-flex;
     flex-shrink: 0;
     align-items: center;
@@ -139,10 +141,25 @@
     border-radius: 50%;
     color: #1a1a1a;
     transition:
-      background-color var(--dur) var(--ease),
       color 0s linear var(--swap),
       border-color var(--dur) var(--ease),
       transform 0.12s var(--ease);
+  }
+
+  /* Тёмная заливка при наведении — отдельный слой, меняется только opacity.
+     Плавная смена background-color перерисовывала круг на каждом кадре — давало мерцание.
+     opacity считает видеокарта, без перерисовки; will-change заранее выносит слой, чтобы не было скачка в начале */
+  .circle-btn::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: #1a1a1a;
+    opacity: 0;
+    transition: opacity var(--dur) var(--ease);
+    will-change: opacity;
+    pointer-events: none;
   }
 
   .circle-btn__icon {
@@ -162,8 +179,12 @@
   /* СОСТОЯНИЕ: is-active — открыт выпадающий список этой кнопки (mobile) */
   .circle-btn:active,
   .circle-btn.is-active {
-    background: #1a1a1a;
     color: #fff;
+  }
+
+  .circle-btn:active::before,
+  .circle-btn.is-active::before {
+    opacity: 1;
   }
 
   .circle-btn:active {
@@ -172,8 +193,11 @@
 
   @media (hover: hover) {
     .circle-btn:hover {
-      background: #1a1a1a;
       color: #fff;
+    }
+
+    .circle-btn:hover::before {
+      opacity: 1;
     }
   }
 
@@ -1098,6 +1122,8 @@
   }
 
   .category-card {
+    position: relative;
+    isolation: isolate;
     display: flex;
     min-height: 60px;
     align-items: center;
@@ -1109,10 +1135,26 @@
     background: #fff;
     color: #1a1a1a;
     transition:
-      background-color var(--dur) var(--ease),
       color 0s linear var(--swap),
-      border-color var(--dur) var(--ease),
       transform 0.12s var(--ease);
+  }
+
+  /* Тёмная заливка карточки и белая заливка круга — слои с opacity, как у .circle-btn (без мерцания) */
+  .category-card::before,
+  .category-card__arrow::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    opacity: 0;
+    transition: opacity var(--dur) var(--ease);
+    will-change: opacity;
+    pointer-events: none;
+  }
+
+  .category-card::before {
+    background: #1a1a1a;
   }
 
   .category-card__label {
@@ -1122,6 +1164,8 @@
   }
 
   .category-card__arrow {
+    position: relative;
+    isolation: isolate;
     display: grid;
     width: 36px;
     height: 36px;
@@ -1130,9 +1174,12 @@
     border: 1px solid currentColor;
     border-radius: 50%;
     transition:
-      background-color var(--dur) var(--ease),
-      border-color var(--dur) var(--ease),
+      border-color 0s linear var(--swap),
       color 0s linear var(--swap);
+  }
+
+  .category-card__arrow::before {
+    background: #fff;
   }
 
   .category-card__icon {
@@ -1142,26 +1189,32 @@
 
   /* States: hover — тёмная карточка, белый круг с тёмной стрелкой; стрелка не двигается */
   .category-card:active {
-    background: #1a1a1a;
     color: #fff;
     transform: scale(0.97);
   }
 
+  .category-card:active::before,
+  .category-card:active .category-card__arrow::before {
+    opacity: 1;
+  }
+
   .category-card:active .category-card__arrow {
     border-color: #fff;
-    background: #fff;
     color: #1a1a1a;
   }
 
   @media (hover: hover) {
     .category-card:hover {
-      background: #1a1a1a;
       color: #fff;
+    }
+
+    .category-card:hover::before,
+    .category-card:hover .category-card__arrow::before {
+      opacity: 1;
     }
 
     .category-card:hover .category-card__arrow {
       border-color: #fff;
-      background: #fff;
       color: #1a1a1a;
     }
   }
