@@ -42,8 +42,8 @@
     />
 
     <!-- Preload + load critical CSS -->
-    <link rel="preload" href="./css/style.css?v=5" as="style" />
-    <link rel="stylesheet" type="text/css" href="./css/style.css?v=5" />
+    <link rel="preload" href="./css/style.css?v=6" as="style" />
+    <link rel="stylesheet" type="text/css" href="./css/style.css?v=6" />
     <link rel="preload" href="./img/banner/hero-face.webp" as="image" type="image/webp" />
   </head>
 
@@ -106,12 +106,6 @@
         />
         <circle cx="10" cy="10" r="3.33" fill="none" stroke="currentColor" stroke-width="1.33" />
         <circle cx="14.58" cy="5.42" r="0.67" fill="currentColor" />
-      </symbol>
-      <symbol id="i-burger" viewBox="0 0 32 32">
-        <path d="M4 8.5H28M4 16H28M4 23.5H20" fill="none" stroke="currentColor" stroke-linecap="round" />
-      </symbol>
-      <symbol id="i-close" viewBox="0 0 32 32">
-        <path d="M7.5 7.5L24.5 24.5M24.5 7.5L7.5 24.5" fill="none" stroke="currentColor" stroke-linecap="round" />
       </symbol>
       <!-- Рукописное подчёркивание пункта меню (Figma NavItem/Underline) -->
       <symbol id="i-underline" viewBox="0 0 92 9" preserveAspectRatio="none">
@@ -237,8 +231,11 @@
               aria-label="Открыть меню"
               data-menu-toggle
             >
-              <svg class="burger__icon burger__icon--open" aria-hidden="true"><use href="#i-burger" /></svg>
-              <svg class="burger__icon burger__icon--close" aria-hidden="true"><use href="#i-close" /></svg>
+              <span class="burger__lines" aria-hidden="true">
+                <span class="burger__line"></span>
+                <span class="burger__line"></span>
+                <span class="burger__line"></span>
+              </span>
             </button>
           </div>
 
@@ -583,6 +580,6 @@
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/swiper@11.2.10/swiper-bundle.min.js" defer></script>
-    <script src="./js/scripts.js?v=5" defer></script>
+    <script src="./js/scripts.js?v=6" defer></script>
   </body>
 </html>

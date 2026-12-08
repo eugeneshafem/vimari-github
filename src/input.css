@@ -297,29 +297,72 @@
     opacity: 0.6; /* States: нажатие бургера */
   }
 
-  .burger__icon {
-    grid-area: 1 / 1;
+  /*
+   * Бургер → крестик, как в наших проектах (КДК, ТПК, sushi): три линии, в два шага.
+   * Открытие: крайние линии съезжают к центру, средняя исчезает → затем крайние поворачиваются в крестик.
+   * Закрытие — те же шаги в обратном порядке. Размеры — иконка 32×32 из макета:
+   * линии на 8.5 / 16 / 23.5, ширина 24 (нижняя 16), крестик 24 по диагонали — как иконка Close.
+   */
+  .burger__lines {
+    position: relative;
     width: 32px;
     height: 32px;
+  }
+
+  .burger__line {
+    --step: 0.2s;
+    position: absolute;
+    left: 4px;
+    width: 24px;
+    height: 1.2px;
+    border-radius: 1px;
+    background: currentColor;
+    /* закрытие: сначала разворот обратно, потом линии расходятся */
     transition:
-      opacity 0.2s var(--ease),
-      transform 0.2s var(--ease);
+      rotate var(--step) var(--ease),
+      translate var(--step) var(--ease) var(--step),
+      width var(--step) var(--ease) var(--step),
+      opacity var(--step) var(--ease) var(--step),
+      scale var(--step) var(--ease) var(--step);
   }
 
-  /* States: бургер сменяется крестиком через crossfade 200ms */
-  .burger__icon--close {
+  .burger__line:nth-child(1) {
+    top: 7.9px;
+  }
+
+  .burger__line:nth-child(2) {
+    top: 15.4px;
+  }
+
+  .burger__line:nth-child(3) {
+    top: 22.9px;
+    width: 16px; /* в макете нижняя линия короче */
+  }
+
+  /* открытие: сначала линии сходятся, потом поворот */
+  .header.is-menu-open .burger__line {
+    transition:
+      translate var(--step) var(--ease),
+      width var(--step) var(--ease),
+      opacity var(--step) var(--ease),
+      scale var(--step) var(--ease),
+      rotate var(--step) var(--ease) var(--step);
+  }
+
+  .header.is-menu-open .burger__line:nth-child(1) {
+    translate: 0 7.5px;
+    rotate: 45deg;
+  }
+
+  .header.is-menu-open .burger__line:nth-child(2) {
     opacity: 0;
-    transform: rotate(-45deg);
+    scale: 0 1;
   }
 
-  .header.is-menu-open .burger__icon--open {
-    opacity: 0;
-    transform: rotate(45deg);
-  }
-
-  .header.is-menu-open .burger__icon--close {
-    opacity: 1;
-    transform: none;
+  .header.is-menu-open .burger__line:nth-child(3) {
+    width: 24px;
+    translate: 0 -7.5px;
+    rotate: -45deg;
   }
 
   /* ── Выпадающие списки телефона и почты (mobile, Figma 42:149 / 42:197) ── */
@@ -1354,6 +1397,19 @@
 
   /* Смена слайда: crossfade (Swiper), тексты нового слайда поднимаются, фото слегка «наезжает».
      СОСТОЯНИЕ: has-changed на слайдере — ставит JS после первой смены, чтобы не мигать при загрузке */
+
+  /* Фото: переход transform, а не animation. Анимация обрывалась у уходящего слайда —
+     фото резко прыгало в исходный масштаб, пока слайд ещё виден (дёргание).
+     Теперь уходящее фото не двигается, а в 1.06 сбрасывается после затухания (0.5s). */
+  .swiper-initialized .banner__slide .banner__img {
+    transform: scale(1.06);
+    transition: transform 0s linear 0.5s;
+  }
+
+  .swiper-initialized .banner__slide.swiper-slide-active .banner__img {
+    transform: none;
+    transition: transform 1.2s var(--ease);
+  }
   .banner__slider.has-changed .swiper-slide-active .banner__anim {
     animation: fade-up 0.7s var(--ease) both;
   }
@@ -1364,10 +1420,6 @@
 
   .banner__slider.has-changed .swiper-slide-active .banner__down {
     animation-delay: 0.2s;
-  }
-
-  .banner__slider.has-changed .swiper-slide-active .banner__img {
-    animation: photo-in 1.2s var(--ease) both;
   }
 }
 
@@ -1380,16 +1432,6 @@
 
   to {
     opacity: 1;
-    transform: none;
-  }
-}
-
-@keyframes photo-in {
-  from {
-    transform: scale(1.06);
-  }
-
-  to {
     transform: none;
   }
 }
