@@ -263,7 +263,7 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    min-height: 68px;
+    height: 68px; /* ровно 68 (в макете 68.62): кнопки встают на целые пиксели — линии бургера не размываются */
     padding-block: 12px;
   }
 
@@ -314,7 +314,7 @@
     position: absolute;
     left: 4px;
     width: 24px;
-    height: 1.2px;
+    height: 1.5px; /* чуть толще макетных 1px — на экране линии выглядят ровнее */
     border-radius: 1px;
     background: currentColor;
     /* закрытие: сначала разворот обратно, потом линии расходятся */
@@ -327,15 +327,15 @@
   }
 
   .burger__line:nth-child(1) {
-    top: 7.9px;
+    top: 8px; /* целые top: линии ложатся ровно на пиксели и выглядят одинаковой толщины */
   }
 
   .burger__line:nth-child(2) {
-    top: 15.4px;
+    top: 15px;
   }
 
   .burger__line:nth-child(3) {
-    top: 22.9px;
+    top: 22px;
     width: 16px; /* в макете нижняя линия короче */
   }
 
@@ -350,7 +350,7 @@
   }
 
   .header.is-menu-open .burger__line:nth-child(1) {
-    translate: 0 7.5px;
+    translate: 0 7px;
     rotate: 45deg;
   }
 
@@ -361,7 +361,7 @@
 
   .header.is-menu-open .burger__line:nth-child(3) {
     width: 24px;
-    translate: 0 -7.5px;
+    translate: 0 -7px;
     rotate: -45deg;
   }
 
@@ -586,7 +586,7 @@
 
     .header__inner {
       align-items: center;
-      min-height: 0;
+      height: auto;
       padding-top: calc(14 * var(--u));
       padding-bottom: 0;
     }
@@ -1394,15 +1394,18 @@
 
   /* Фото: переход transform, а не animation. Анимация обрывалась у уходящего слайда —
      фото резко прыгало в исходный масштаб, пока слайд ещё виден (дёргание).
-     Теперь уходящее фото не двигается, а в 1.06 сбрасывается после затухания (0.5s). */
-  .swiper-initialized .banner__slide .banner__img {
-    transform: scale(1.06);
-    transition: transform 0s linear 0.5s;
-  }
+     Теперь уходящее фото не двигается, а в 1.06 сбрасывается после затухания (0.5s).
+     Только ПК: на мобильном фото просто сменяется затуханием, без «наезда» (решение заказчика). */
+  @media (min-width: 1000px) {
+    .swiper-initialized .banner__slide .banner__img {
+      transform: scale(1.06);
+      transition: transform 0s linear 0.5s;
+    }
 
-  .swiper-initialized .banner__slide.swiper-slide-active .banner__img {
-    transform: none;
-    transition: transform 1.2s var(--ease);
+    .swiper-initialized .banner__slide.swiper-slide-active .banner__img {
+      transform: none;
+      transition: transform 1.2s var(--ease);
+    }
   }
   .banner__slider.has-changed .swiper-slide-active .banner__anim {
     animation: fade-up 0.7s var(--ease) both;
