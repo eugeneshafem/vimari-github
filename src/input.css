@@ -836,7 +836,7 @@
 
   .banner__slide {
     display: flex;
-    height: auto; /* fade-слайды одной высоты — по самому высокому */
+    height: auto; /* все слайды одной высоты — по самому высокому */
     flex-direction: column;
     overflow: hidden;
     border-radius: 28px;
@@ -1388,51 +1388,9 @@
     opacity: 1;
     transform: none;
   }
-
-  /* Смена слайда: crossfade (Swiper), тексты нового слайда поднимаются, фото слегка «наезжает».
-     СОСТОЯНИЕ: has-changed на слайдере — ставит JS после первой смены, чтобы не мигать при загрузке */
-
-  /* Фото: переход transform, а не animation. Анимация обрывалась у уходящего слайда —
-     фото резко прыгало в исходный масштаб, пока слайд ещё виден (дёргание).
-     Теперь уходящее фото не двигается, а в 1.06 сбрасывается после затухания (0.5s).
-     Только ПК: на мобильном фото просто сменяется затуханием, без «наезда» (решение заказчика). */
-  @media (min-width: 1000px) {
-    .swiper-initialized .banner__slide .banner__img {
-      transform: scale(1.06);
-      transition: transform 0s linear 0.5s;
-    }
-
-    .swiper-initialized .banner__slide.swiper-slide-active .banner__img {
-      transform: none;
-      transition: transform 1.2s var(--ease);
-    }
-  }
-  .banner__slider.has-changed .swiper-slide-active .banner__anim {
-    animation: fade-up 0.7s var(--ease) both;
-  }
-
-  .banner__slider.has-changed .swiper-slide-active .banner__text {
-    animation-delay: 0.1s;
-  }
-
-  .banner__slider.has-changed .swiper-slide-active .banner__down {
-    animation-delay: 0.2s;
-  }
 }
 
 /* Keyframes и библиотеки — вне @layer */
-@keyframes fade-up {
-  from {
-    opacity: 0;
-    transform: translateY(16px);
-  }
-
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
 @keyframes badge-float {
   0%,
   100% {
@@ -1465,13 +1423,15 @@
   flex-shrink: 0;
 }
 
-.swiper-fade .swiper-slide {
-  pointer-events: none;
-  transition-property: opacity;
+/* Перелистывание: Swiper двигает ленту слайдов, длительность ставит инлайном */
+.swiper-wrapper {
+  transition-property: transform;
+  transition-timing-function: var(--ease);
 }
 
-.swiper-fade .swiper-slide-active {
-  pointer-events: auto;
+/* Горизонтальный свайп забирает Swiper, вертикальная прокрутка страницы остаётся браузеру */
+.swiper-horizontal {
+  touch-action: pan-y;
 }
 
 /* До запуска Swiper виден только первый слайд — раскладка как после запуска */

@@ -7,7 +7,7 @@
     bpHeader: 1200, // midlg: шапка ПК, выше — мобильные панели закрываются
     // ЗАКАЗЧИК: автопрокрутка баннера. false — только по стрелке/полоскам
     autoplay: { delay: 6000 },
-    slideSpeed: 500, // States: crossfade 500ms
+    slideSpeed: 600, // перелистывание слайда, мс (ЗАКАЗЧИК: вместо затухания из States)
     menuDur: 300, // States: панель меню 300ms
     dropDur: 250, // States: выпадающие списки 250ms
   };
@@ -178,7 +178,7 @@
     document.addEventListener('keydown', (e) => e.key === 'Escape' && setOpen(false, true));
   }
 
-  // ── Слайдер баннера (Swiper, fade) ──
+  // ── Слайдер баннера (Swiper, обычное перелистывание) ──
   function initBannerSlider() {
     const el = document.querySelector('[data-banner-slider]');
     if (!el) return;
@@ -198,10 +198,9 @@
     }
 
     const swiper = new window.Swiper(el, {
-      effect: 'fade',
-      fadeEffect: { crossFade: true },
       speed: reduceMotion ? 0 : CONFIG.slideSpeed,
-      rewind: true,
+      rewind: true, // с последнего «вперёд» листает обратно на первый
+      grabCursor: true, // на ПК слайд можно перетащить мышью
       autoHeight: false,
       autoplay: CONFIG.autoplay && !reduceMotion ? { ...CONFIG.autoplay, pauseOnMouseEnter: true } : false,
       navigation: next || prev ? { nextEl: next, prevEl: prev } : false,
@@ -222,10 +221,6 @@
         prevSlideMessage: TEXT.prevSlide,
         nextSlideMessage: TEXT.nextSlide,
         paginationBulletMessage: `${TEXT.slide} {{index}}`,
-      },
-      on: {
-        // Анимации текста включаются только после первой смены — при загрузке ничего не мигает
-        slideChange: () => el.classList.add('has-changed'),
       },
     });
 
