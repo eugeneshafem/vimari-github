@@ -1423,10 +1423,16 @@
   flex-shrink: 0;
 }
 
-/* Перелистывание: Swiper двигает ленту слайдов, длительность ставит инлайном */
+/* Перелистывание: Swiper двигает ленту слайдов, длительность ставит инлайном (CONFIG.slideSpeed).
+   Кривая с мягким разгоном и торможением — слайд не «срывается» с места.
+   Через переменную Swiper и своё правило — чтобы CSS библиотеки (грузится асинхронно) не перебил */
+.banner__slider {
+  --swiper-wrapper-transition-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+}
+
 .swiper-wrapper {
   transition-property: transform;
-  transition-timing-function: var(--ease);
+  transition-timing-function: var(--swiper-wrapper-transition-timing-function, var(--ease));
 }
 
 /* Горизонтальный свайп забирает Swiper, вертикальная прокрутка страницы остаётся браузеру */
