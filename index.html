@@ -42,8 +42,8 @@
     />
 
     <!-- Preload + load critical CSS -->
-    <link rel="preload" href="./css/style.css?v=4" as="style" />
-    <link rel="stylesheet" type="text/css" href="./css/style.css?v=4" />
+    <link rel="preload" href="./css/style.css?v=5" as="style" />
+    <link rel="stylesheet" type="text/css" href="./css/style.css?v=5" />
     <link rel="preload" href="./img/banner/hero-face.webp" as="image" type="image/webp" />
   </head>
 
@@ -520,7 +520,18 @@
                 </span>
               </div>
 
-              <!-- Стрелка слайдера — только ПК. rewind: с последнего слайда возвращает на первый -->
+              <!-- Стрелки слайдера — только ПК. rewind: с последнего слайда «вперёд» возвращает на первый.
+                   СОСТОЯНИЕ: is-hidden у «назад» — на первом слайде стрелка скрыта (ставит JS) -->
+              <button
+                class="slider-arrow slider-arrow--prev banner__prev is-hidden"
+                type="button"
+                aria-label="Предыдущий слайд"
+                data-banner-prev
+              >
+                <svg class="slider-arrow__icon slider-arrow__icon--prev" aria-hidden="true">
+                  <use href="#i-chevron" />
+                </svg>
+              </button>
               <button class="slider-arrow banner__next" type="button" aria-label="Следующий слайд" data-banner-next>
                 <svg class="slider-arrow__icon" aria-hidden="true"><use href="#i-chevron" /></svg>
               </button>
@@ -572,6 +583,6 @@
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/swiper@11.2.10/swiper-bundle.min.js" defer></script>
-    <script src="./js/scripts.js?v=4" defer></script>
+    <script src="./js/scripts.js?v=5" defer></script>
   </body>
 </html>

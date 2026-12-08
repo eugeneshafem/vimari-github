@@ -1092,7 +1092,26 @@
       transform: translateY(-50%);
       transition:
         color 0s linear var(--swap),
+        opacity var(--dur) var(--ease),
+        visibility var(--dur),
         transform 0.12s var(--ease);
+    }
+
+    /* «Назад»: та же стрелка на левом краю баннера, развёрнутая на 180° */
+    .slider-arrow--prev {
+      right: auto;
+      left: calc(-38 * var(--u));
+    }
+
+    .slider-arrow__icon--prev {
+      transform: rotate(180deg);
+    }
+
+    /* СОСТОЯНИЕ: is-hidden — «назад» на первом слайде: плавно скрыта и не кликается */
+    .slider-arrow.is-hidden {
+      visibility: hidden;
+      opacity: 0;
+      pointer-events: none;
     }
 
     .slider-arrow::before {
@@ -1205,11 +1224,9 @@
     height: 36px;
     flex-shrink: 0;
     place-items: center;
-    border: 1px solid currentColor;
+    border: 1px solid #1a1a1a; /* рамка круга всегда чёрная — при наведении меняется только заливка */
     border-radius: 50%;
-    transition:
-      border-color 0s linear var(--swap),
-      color 0s linear var(--swap);
+    transition: color 0s linear var(--swap);
   }
 
   .category-card__arrow::before {
@@ -1233,7 +1250,6 @@
   }
 
   .category-card:active .category-card__arrow {
-    border-color: #fff;
     color: #1a1a1a;
   }
 
@@ -1248,7 +1264,6 @@
     }
 
     .category-card:hover .category-card__arrow {
-      border-color: #fff;
       color: #1a1a1a;
     }
   }

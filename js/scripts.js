@@ -16,6 +16,8 @@
     menuOpen: 'Открыть меню',
     menuClose: 'Закрыть меню',
     slide: 'Слайд',
+    prevSlide: 'Предыдущий слайд',
+    nextSlide: 'Следующий слайд',
   };
 
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -182,6 +184,7 @@
     if (!el) return;
     const wrap = el.closest('.banner__wrap');
     const next = wrap && wrap.querySelector('[data-banner-next]');
+    const prev = wrap && wrap.querySelector('[data-banner-prev]');
     const dots = document.querySelector('[data-banner-dots]');
     const slides = el.querySelectorAll('.swiper-slide');
 
@@ -189,6 +192,7 @@
     if (typeof window.Swiper !== 'function' || slides.length < 2) {
       el.classList.add('is-static');
       if (next) next.hidden = true;
+      if (prev) prev.hidden = true;
       if (dots) dots.hidden = true;
       return;
     }
@@ -200,7 +204,7 @@
       rewind: true,
       autoHeight: false,
       autoplay: CONFIG.autoplay && !reduceMotion ? { ...CONFIG.autoplay, pauseOnMouseEnter: true } : false,
-      navigation: next ? { nextEl: next } : false,
+      navigation: next || prev ? { nextEl: next, prevEl: prev } : false,
       pagination: dots
         ? {
             el: dots,
@@ -212,7 +216,13 @@
               `<button class="${cls}" type="button" aria-label="${TEXT.slide} ${i + 1}"></button>`,
           }
         : false,
-      a11y: { enabled: true, slideRole: 'group' },
+      a11y: {
+        enabled: true,
+        slideRole: 'group',
+        prevSlideMessage: TEXT.prevSlide,
+        nextSlideMessage: TEXT.nextSlide,
+        paginationBulletMessage: `${TEXT.slide} {{index}}`,
+      },
       on: {
         // Анимации текста включаются только после первой смены — при загрузке ничего не мигает
         slideChange: () => el.classList.add('has-changed'),
@@ -226,6 +236,17 @@
       });
     syncInert();
     swiper.on('slideChange', syncInert);
+
+    // «Назад» на первом слайде не показываем: листать назад с начала некуда
+    const syncPrev = () => {
+      if (!prev) return;
+      const isFirst = swiper.activeIndex === 0;
+      prev.classList.toggle('is-hidden', isFirst);
+      // фокус со скрывающейся стрелки — на «вперёд», чтобы не пропал с клавиатуры
+      if (isFirst && document.activeElement === prev && next) next.focus();
+    };
+    syncPrev();
+    swiper.on('slideChange', syncPrev);
   }
 
   // ── Плавный скролл к якорю (кнопка «вниз») ──

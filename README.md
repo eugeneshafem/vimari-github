@@ -55,7 +55,7 @@ tailwind.config.js  токены из UI-кита
 - `data-header`, `data-menu`, `data-menu-toggle`, `data-overlay` — шапка и мобильное меню;
 - `data-drop`, `data-drop-toggle="<id>"` — выпадающие списки;
 - `data-lang`, `data-lang-toggle` — языки;
-- `data-banner-slider`, `data-banner-next`, `data-banner-dots` — слайдер;
+- `data-banner-slider`, `data-banner-prev`, `data-banner-next`, `data-banner-dots` — слайдер; «назад» скрыта на первом слайде;
 - `data-scroll-to="#id"` — плавный скролл;
 - `data-reveal`, `data-reveal-delay="мс"` — появление при прокрутке.
 
