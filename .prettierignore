@@ -1,0 +1,10 @@
+node_modules
+.next
+deploy
+vimari-github
+test-results
+playwright-report
+package-lock.json
+next-env.d.ts
+*.md
+figma

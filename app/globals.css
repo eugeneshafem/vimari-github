@@ -1,0 +1,2041 @@
+/* Стили CALÉ (src/input.css), перенесены без изменений, кроме:
+   — @font-face убраны: шрифты подключает next/font (lib/fonts.ts);
+   — правила Fancybox убраны: поп-апов корзины, входа и отзыва в кабинете нет;
+   — Toastify заменён своим уведомлением (lib/site/notify.ts) с теми же классами .toastify.
+   Порядок — next-js-code-standards.md §3.1 */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+  /* футер не клипуем: кнопка «наверх» наполовину выходит за его верх, Safari обрезал её вместе с overflow-x */
+  html,
+  body,
+  body > main {
+    overflow-x: clip;
+  }
+  body {
+    @apply bg-ivory font-primary text-black antialiased;
+  }
+  body.is-locked {
+    overflow: hidden;
+  }
+  img {
+    max-width: 100%;
+    height: auto;
+  }
+  button {
+    cursor: pointer;
+  }
+  /* ЗАКАЗЧИК: обводки фокуса нет нигде (Safari на мобильном рисовал её на крестике бургер-меню и т.п.),
+     и подсветки нажатия на мобильном тоже */
+  *,
+  *:focus,
+  *:focus-visible {
+    outline: none !important;
+  }
+  html {
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
+@layer components {
+  .container {
+    @apply mx-auto w-full;
+    max-width: 1920px; /* на мобильном поля 16px; ПК — ниже */
+    padding-inline: max(2.5%, 16px);
+  }
+  /* ЗАКАЗЧИК (макет 10.12): на ПК контент уже — на 1920 ширина 1440, поля по 240px; на меньших окнах поля 5%.
+     Шапка не меняется: у неё свои поля (.header__wrap). */
+  @screen lg {
+    .container {
+      padding-inline: max(5%, 24px, calc((100% - 1440px) / 2));
+    }
+  }
+
+  /* ── Типографика ── */
+  .title-h2 {
+    @apply font-secondary text-22 font-bold uppercase leading-120 text-plum lg:text-35;
+  }
+  /* .title-h2--alt («Відгуки», «Про CALÉ») — ЗАКАЗЧИК 10.12: тот же шрифт, что у «Бренди», «Акції» (RF Dewi Expanded).
+     Класс остаётся в разметке и ничего не меняет — HTML у бэкенда трогать не нужно. */
+  /* ЗАКАЗЧИК: «Дивитись усі» на ПК — 14px (в макете у блоков товаров 16px) */
+  .link-all {
+    @apply link-line font-secondary text-12 font-bold text-plum hover:text-berry lg:text-14;
+  }
+  /* Подчёркнутая ссылка: линия под текстом, при наведении убегает справа налево */
+  .link-line {
+    padding-bottom: 2px;
+    background-image: linear-gradient(currentColor, currentColor);
+    background-repeat: no-repeat;
+    background-position: 0 100%;
+    background-size: 100% 1px;
+    text-decoration: none;
+    transition:
+      color 0.3s ease,
+      background-size 0.3s ease;
+  }
+  .link-line:hover {
+    background-size: 0 1px;
+  }
+  /* Обратный вариант: без линии, при наведении она появляется слева направо */
+  .link-line--in,
+  .link-line--in:hover {
+    background-size: 0 1px;
+  }
+  .link-line--in:focus-visible {
+    background-size: 100% 1px;
+  }
+  @media (hover: hover) {
+    .link-line--in:hover {
+      background-size: 100% 1px;
+    }
+  }
+
+  /* ── Иконки (inline SVG, цвет через currentColor) ── */
+  .icon {
+    display: inline-block;
+    flex-shrink: 0;
+    overflow: visible;
+  }
+
+  /* ── Кнопки ── */
+  /* Кнопки по UI-киту: default → hover (темнее, без тени) → active (ещё темнее) → disabled */
+  .button-cta {
+    @apply inline-flex items-center justify-center gap-xs rounded-60 border border-transparent bg-plum px-md py-midsm font-primary text-14 font-bold leading-120 text-white lg:text-16;
+  }
+  /* ── Наведение без мерцания ──
+     Заливка при наведении — отдельный слой ::before, у него плавно меняется только opacity. Плавная смена background-color
+     перерисовывала кнопку на каждом кадре (замер: ~40 перерисовок на одно наведение) — это и было мерцание.
+     opacity считает видеокарта; will-change заранее выносит слой, чтобы не было скачка в начале. Цвет текста, иконки и рамки
+     переключается один раз, в середине проявления заливки (--fill-swap).
+     Новая кнопка: класс .fill (или добавить её в список) + --fill (наведение), --fill-active (нажатие), --fill-border (толщина рамки).
+     hover только для мыши: на телефоне после касания цвет не «залипает». */
+  .button-cta,
+  .round-btn,
+  .circle-arrow,
+  .chip--fill,
+  .search__submit,
+  .button-line,
+  .page-btn,
+  .delivery-close,
+  .drawer__x,
+  .drawer__back,
+  .acc-link,
+  .search__item,
+  .volume-select__option,
+  .fill {
+    --fill-swap: 0.12s;
+    position: relative; /* у .drawer__x--corner, .delivery-close и .search__submit absolute задан ниже по файлу */
+    isolation: isolate;
+    transition:
+      color 0s linear var(--fill-swap),
+      border-color 0s linear var(--fill-swap);
+  }
+  .button-cta::before,
+  .round-btn::before,
+  .circle-arrow::before,
+  .chip--fill::before,
+  .search__submit::before,
+  .button-line::before,
+  .page-btn::before,
+  .delivery-close::before,
+  .drawer__x::before,
+  .drawer__back::before,
+  .acc-link::before,
+  .search__item::before,
+  .volume-select__option::before,
+  .fill::before {
+    content: '';
+    position: absolute;
+    inset: calc(var(--fill-border, 0px) * -1);
+    z-index: -1;
+    border-radius: inherit;
+    background: var(--fill, #2e1a28);
+    opacity: 0;
+    transition: opacity 0.25s ease;
+    will-change: opacity;
+    pointer-events: none;
+  }
+  .button-cta,
+  .button-line,
+  .chip--fill,
+  .fill {
+    --fill-border: 1px;
+  }
+  .round-btn,
+  .button-line,
+  .fill--plum {
+    --fill: #3f2537;
+  }
+  .page-btn,
+  .drawer__x,
+  .acc-link,
+  .search__item,
+  .volume-select__option {
+    --fill: #fff1f3;
+    --fill-active: #fff1f3;
+  }
+  .drawer__back,
+  .fill--rose {
+    --fill: #efcad0;
+    --fill-active: #efcad0;
+  }
+  .delivery-close,
+  .fill--white {
+    --fill: #fff;
+    --fill-active: #fff;
+  }
+  .fill--cream {
+    --fill: #f5ede6;
+    --fill-active: #f5ede6;
+  }
+  @media (hover: hover) {
+    .button-cta:hover::before,
+    .round-btn:hover::before,
+    .circle-arrow:hover::before,
+    .group:hover > .circle-arrow::before,
+    .chip--fill:hover::before,
+    .search__submit:hover::before,
+    .button-line:hover::before,
+    .page-btn:hover::before,
+    .delivery-close:hover::before,
+    .drawer__x:hover::before,
+    .drawer__back:hover::before,
+    .acc-link:hover::before,
+    .search__item:hover::before,
+    .volume-select__option:hover::before,
+    .fill:hover::before {
+      opacity: 1;
+    }
+  }
+  .button-cta:active::before,
+  .round-btn:active::before,
+  .circle-arrow:active::before,
+  .chip--fill:active::before,
+  .search__submit:active::before,
+  .button-line:active::before,
+  .page-btn:active::before,
+  .delivery-close:active::before,
+  .drawer__x:active::before,
+  .drawer__back:active::before,
+  .acc-link:active::before,
+  .search__item:active::before,
+  .volume-select__option:active::before,
+  .fill:active::before {
+    background: var(--fill-active, #1f0e18);
+    opacity: 1;
+  }
+  /* список языков: мелкие строки — фон меняется сразу, без перехода */
+  [data-lang-list] button {
+    transition: none;
+  }
+
+  .button-cta:disabled,
+  .button-cta.is-disabled {
+    @apply pointer-events-none bg-muted text-white;
+  }
+  .button-cta--rose {
+    --fill: #e6b8c1;
+    --fill-active: #d9a3ae;
+    @apply bg-rose text-plum;
+  }
+  .button-cta--rose:disabled {
+    @apply bg-[#E8E8E8] text-muted;
+  }
+  .button-cta--cream {
+    --fill: #ede0d5;
+    --fill-active: #e3d2c4;
+    @apply bg-cream text-plum;
+  }
+  /* кнопки внизу корзины: мобильный 45px на всю ширину (14), ПК 52px (16) */
+  .button-cta--cart {
+    @apply w-full rounded-[26px] py-[13px] text-14 lg:w-auto lg:rounded-[30px] lg:px-[40px] lg:py-[15px] lg:text-16;
+  }
+  .button-cta--white,
+  .button-cta--outline {
+    --fill: #fff1f3;
+    --fill-active: #efcad0;
+    @apply border-line bg-white text-plum;
+  }
+  .button-cta--white:hover,
+  .button-cta--outline:hover {
+    @apply border-plum;
+  }
+  .button-cta--white:active,
+  .button-cta--outline:active {
+    @apply border-plum;
+  }
+  .button-cta--white:disabled,
+  .button-cta--outline:disabled {
+    @apply border-line bg-white text-muted;
+  }
+  /* прозрачная с белой обводкой — на тёмном фоне (баннер «Дякуємо»): ховер заливает белым */
+  .button-cta--ghost {
+    --fill: #fff;
+    --fill-active: #f5ede6;
+    --fill-border: 1.5px;
+    @apply border-[1.5px] border-white bg-transparent text-white hover:text-plum active:text-plum;
+  }
+  .button-cta--sm {
+    @apply px-midmd py-[10px] text-12 lg:text-16 xxxl:px-[28px] xxxl:py-[13px];
+  }
+  /* «Написати менеджеру» по макету: ПК 234×44 (16 Bold, 12/22, r22), мобильный 211×41 (14 Bold) */
+  .button-cta--manager {
+    @apply whitespace-nowrap rounded-[22px] px-[22px] py-[11px] text-14 lg:py-[11.5px] lg:text-16;
+  }
+
+  /* ЗАКАЗЧИК 10.12: стрелки меньше — карточки ужали, а в макете стрелки остались 64px. ПК 40 → 48 с 1460px, иконка 16 → 20.
+     Иконку задаёт CSS (.round-btn > svg), HTML не меняется. */
+  .round-btn > svg {
+    @apply h-[16px] w-[16px] xxl:h-[20px] xxl:w-[20px];
+  }
+  .round-btn {
+    @apply flex h-[40px] w-[40px] items-center justify-center rounded-full bg-white text-plum shadow-[0_6px_16px_rgba(0,0,0,0.12)] hover:text-white active:text-white xxl:h-[48px] xxl:w-[48px];
+  }
+  .round-btn.swiper-button-disabled {
+    @apply pointer-events-none opacity-0;
+  }
+  .circle-arrow {
+    @apply flex h-[30px] w-[30px] shrink-0 items-center justify-center rounded-full bg-plum text-white;
+  }
+
+  /* ── Формы ── */
+  .input {
+    @apply w-full rounded-60 border border-line bg-white px-midmd py-midsm font-primary text-14 font-light text-black outline-none transition-[border-color] placeholder:text-black/50 focus:border-plum lg:text-15;
+  }
+  .form-item.is-error .input {
+    @apply border-error;
+  }
+  .form-item.is-error .select select {
+    @apply border-error;
+  }
+  .form-error {
+    @apply mt-xxs hidden pl-midmd text-12 text-error;
+  }
+  .form-item.is-error .form-error {
+    @apply block;
+  }
+  .iti {
+    width: 100%;
+  }
+  .iti__selected-country {
+    border-radius: 60px 0 0 60px;
+  }
+  .checkbox {
+    @apply flex cursor-pointer items-start gap-xs text-12 font-light;
+  }
+  .checkbox input {
+    @apply sr-only;
+  }
+  .checkbox__box {
+    @apply mt-[1px] flex h-[16px] w-[16px] shrink-0 items-center justify-center rounded-[4px] border border-white bg-transparent transition-colors;
+  }
+  .checkbox input:checked + .checkbox__box {
+    @apply bg-white;
+  }
+  .checkbox input:checked + .checkbox__box::after {
+    content: '';
+    width: 9px;
+    height: 5px;
+    border-left: 2px solid #3f2537;
+    border-bottom: 2px solid #3f2537;
+    transform: rotate(-45deg) translate(1px, -1px);
+  }
+
+  /* ЗАКАЗЧИК: на мобильном фото товара не меняется, второе фото — только при наведении мышью на ПК */
+
+  /* тень из макета (шапка, баннеры, карточки товаров, отзывы): нейтральная, без оттенка plum.
+     На мобильном в макете та же тень в масштабе карточки 276px: 0 6.4px 12.8px */
+  .card-shadow {
+    box-shadow:
+      0 0 3.2px rgba(0, 0, 0, 0.04),
+      0 6.4px 12.8px rgba(0, 0, 0, 0.08);
+  }
+  @screen lg {
+    .card-shadow {
+      box-shadow:
+        0 0 4px rgba(0, 0, 0, 0.04),
+        0 8px 16px rgba(0, 0, 0, 0.08);
+    }
+  }
+
+  /* ── Шапка ── */
+  /* Шапка зафиксирована. Вверху страницы — карточка на ivory; после прокрутки — белая полоса на всю ширину.
+     При скролле вниз верхний ряд (лого, поиск, иконки) сворачивается, остаются категории; при скролле вверх — разворачивается. */
+  /* Сворачивание — только transform (GPU), без анимации высоты: вся шапка уезжает вверх на высоту верхнего ряда
+     (--header-hide считает JS), верхний ряд при этом плавно гаснет. Категории остаются видны. */
+  .header {
+    --promo-h: 0px;
+    --header-hide: 0px;
+    transform: translate3d(0, 0, 0);
+    will-change: transform;
+    transition:
+      transform 0.45s cubic-bezier(0.22, 0.61, 0.36, 1),
+      background-color 0.3s,
+      box-shadow 0.3s;
+  }
+  /* на время замера высоты в JS (measureFullHeight); !important — перебить transition-утилиты на потомках */
+  .header.no-transition,
+  .header.no-transition * {
+    transition: none !important;
+  }
+  /* На мобильном шапка — белая полоса на всю ширину без скругления (по макету), с lg — карточка с полями */
+  .header__wrap {
+    padding: 0;
+    transition: padding 0.3s;
+  }
+  @screen lg {
+    .header__wrap {
+      padding-top: 16px;
+      padding-inline: max(2.5%, 24px); /* шапка шире контента (макет 10.12): старые поля 2.5% */
+    }
+  }
+  /* С 1600 — размеры шапки из макета (ПК 1920): карточка 159px, лого 54px, иконки 32px, текст 16/15px */
+  @screen xxxl {
+    .header__wrap {
+      padding-top: 20px;
+    }
+  }
+  .header__card {
+    transition:
+      box-shadow 0.3s,
+      border-radius 0.3s;
+  }
+  /* На мобильном фон, тень и скругление шапки меняются сразу, без анимации. Плавная смена (при закрытии поиска,
+     при прокрутке) заставляла Safari на iPhone перерисовывать шапку каждый кадр, и бургер, кабинет, избранное,
+     корзина и поле поиска ~0.3 с дрожали на доли пикселя (видно на записи экрана). Движение шапки (transform) — как было. */
+  @media (max-width: 999px) {
+    .header {
+      transition: transform 0.45s cubic-bezier(0.22, 0.61, 0.36, 1);
+    }
+    .header__card {
+      transition: none;
+    }
+  }
+  .header.is-scrolled {
+    @apply bg-white;
+    box-shadow:
+      0 0 4px rgba(0, 0, 0, 0.04),
+      0 8px 16px rgba(0, 0, 0, 0.08);
+  }
+  .header.is-scrolled .header__wrap {
+    padding-top: 0;
+  }
+  .header.is-scrolled .header__card {
+    box-shadow: none;
+    border-radius: 0 !important; /* перебивает утилиту lg:rounded-35 на элементе */
+  }
+  .header__top-inner {
+    @apply pb-midsm lg:pb-sm xxxl:pb-[44px];
+    transition: opacity 0.3s ease 0.05s;
+  }
+  /* после промо-плашки: плашка уезжает вверх; свёрнутая шапка — ещё и верхний ряд */
+  .header.is-scrolled {
+    transform: translate3d(0, calc(var(--promo-h) * -1), 0);
+  }
+  .header.is-compact {
+    transform: translate3d(0, calc((var(--promo-h) + var(--header-hide)) * -1), 0);
+  }
+  .header.is-compact .header__top-inner {
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+  }
+  .nav-link {
+    @apply relative whitespace-nowrap py-xxs font-secondary text-12 font-light text-black transition-colors hover:text-plum xxl:text-13 xxxl:py-[7px] xxxl:text-14;
+  }
+  /* «Показати усі» в ряду категорий: видна, только когда JS (initNavFit) спрятал категории, которые не поместились */
+  .nav-all {
+    @apply inline-flex shrink-0 items-center gap-xs;
+  }
+  .nav-all[hidden] {
+    display: none;
+  }
+  /* на 1460–1539px шрифт 13px не помещается в один ряд — оставляем 12px */
+  @media (min-width: 1460px) and (max-width: 1539.98px) {
+    .nav-link,
+    .nav-promo {
+      font-size: 12px !important;
+    }
+  }
+  /* на 1600–1679px шрифт 14px не помещается на 14px — оставляем 13px, как на 1460 */
+  @media (min-width: 1600px) and (max-width: 1679.98px) {
+    .nav-link,
+    .nav-promo {
+      font-size: 13px !important;
+    }
+  }
+  .nav-link::after {
+    content: '';
+    @apply absolute bottom-0 left-0 h-[1px] w-full origin-left scale-x-0 bg-plum transition-transform duration-300;
+  }
+  .nav-link:hover::after {
+    @apply scale-x-100;
+  }
+  .chip {
+    @apply inline-flex items-center gap-xs whitespace-nowrap rounded-60 border border-line bg-white px-midsm py-[6px] font-secondary text-12 font-bold text-plum transition-colors hover:border-plum lg:text-12 lg:font-light xl:text-13 xxxxl:text-15;
+  }
+  /* «Акції та знижки»: по умолчанию как обычный пункт меню (на мобильном — белый чип).
+     .is-active — состояние «вы на этой странице»: кремовая плашка из макета. */
+  .nav-promo {
+    @apply chip flex-1 justify-center;
+  }
+  .nav-promo.is-active {
+    @apply border-cream bg-cream;
+  }
+  @screen lg {
+    .nav-promo {
+      @apply relative flex-none rounded-none border-0 bg-transparent px-0 py-xxs text-black hover:text-plum xxxl:py-[7px] xxxl:text-14 xxxxl:text-14; /* = .nav-link: перебиваем размер шрифта .chip */
+    }
+    /* подчёркивание при наведении — как у остальных пунктов меню (.nav-link) */
+    .nav-promo::after {
+      content: '';
+      @apply absolute bottom-0 left-0 h-[1px] w-full origin-left scale-x-0 bg-plum transition-transform duration-300;
+    }
+    .nav-promo:hover::after {
+      @apply scale-x-100;
+    }
+    .nav-promo.is-active::after {
+      display: none;
+    }
+    .nav-promo.is-active {
+      @apply rounded-60 border border-cream bg-cream px-midsm py-[6px] text-plum;
+    }
+  }
+  .chip--fill {
+    @apply border-plum bg-plum text-white;
+  }
+  .badge-count {
+    @apply absolute -right-[6px] -top-[6px] flex h-[16px] min-w-[16px] items-center justify-center rounded-full bg-plum px-[3px] font-primary text-10 font-bold leading-100 text-white xxxl:h-[20px] xxxl:min-w-[20px] xxxl:text-13;
+  }
+
+  /* ── Первый экран ── */
+  /* ЗАКАЗЧИК: шапка + баннеры + преимущества занимают всё окно (если окно ниже 1080px), бренды с фоном видны только после прокрутки.
+     --first-screen-top — сколько занимают промо-плашка и шапка над блоком, считает JS (initFirstScreen).
+     svh — высота окна без адресной строки мобильного браузера. Лишняя высота делится поровну: над баннерами, между баннерами и преимуществами, под преимуществами. */
+  /* ЗАКАЗЧИК: только на окнах ниже 1080px. На высоких экранах (2000px и т.п.) блоки идут подряд с обычными отступами,
+     иначе первый экран растягивается и пустеет. */
+  @media (max-height: 1080px) {
+    .first-screen {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-evenly;
+      min-height: calc(100svh - var(--first-screen-top, 0px));
+    }
+  }
+  /* ЗАКАЗЧИК: на ПК (окно 1080px и ниже) первый экран = 100% окна. Баннер до 520px (макет 10.12 — 463, ЗАКАЗЧИК 10.12: «просели по высоте, немного выше»; ширина по макету);
+     если по высоте не помещается — ниже, но не ниже 380px. --first-screen-rest (считает JS) — всё в первом экране кроме баннера,
+     ещё 48px — запас, чтобы преимущества не прижимались к баннерам. */
+  /* ЗАКАЗЧИК: на ПК от шапки до баннеров всегда 20px (в макете 30, подняли чуть выше); лишняя высота окна — поровну над и под преимуществами */
+  @media (min-width: 1000px) and (max-height: 1080px) {
+    .first-screen {
+      justify-content: flex-start;
+    }
+    .first-screen > section:last-child {
+      margin-block: auto;
+    }
+  }
+  @media (min-width: 1000px) and (max-height: 1080px) {
+    .first-screen .hero-card {
+      height: clamp(380px, calc(100svh - var(--first-screen-top, 0px) - var(--first-screen-rest, 320px) - 48px), 520px);
+    }
+  }
+  /* На высоком окне баннер тоже 520px (в разметке lg:h-[573px] — старый макет; CSS перебивает, HTML не трогаем) */
+  @media (min-width: 1000px) and (min-height: 1081px) {
+    .first-screen .hero-card {
+      height: 520px;
+    }
+  }
+  /* Когда баннер ниже макета (низкое окно на ПК), логотип Rituals и картинка «Подаруй турботу» уменьшаются,
+     чтобы текст и кнопка помещались в карточку */
+  .hero-card .hero__rlogo,
+  .hero-card .hero__gift {
+    min-height: 40px;
+    flex-shrink: 1;
+  }
+  /* ── Баннеры на мобильном: уменьшенная копия мобильного макета 313×424 ──
+     ЗАКАЗЧИК: на мобильном баннер шириной как карточка товара, всё внутри пропорционально, чтобы точки слайдера
+     были видны в первом экране. --u — «1px макета»: ширина карточки / 313 (или высота / 424). Тексты не мельче 12px.
+     На ПК баннеры как в макете (3–4 в ряд, высота 573px). */
+  @media (max-width: 999.98px) {
+    .hero-card {
+      container-type: size;
+    }
+    .hero-card * {
+      --u: min(calc(100cqw / 313), calc(100cqh / 424));
+    }
+    .hero-card.hero-card--img {
+      padding: 6.4%; /* 20px при 313 */
+    }
+    .hero-card.hero-card--center {
+      padding: 12.8% 6.4% 10.2%; /* 40 / 20 / 32 при 313 */
+    }
+    .hero-card .hero__label,
+    .hero-card .hero__text {
+      font-size: max(12px, calc(16 * var(--u)));
+    }
+    .hero-card .hero__text {
+      max-width: calc(260 * var(--u));
+    }
+    .hero-card--center .hero__text {
+      max-width: calc(220 * var(--u));
+    }
+    .hero-card .hero__logo {
+      height: calc(38 * var(--u));
+      margin-top: calc(16 * var(--u));
+    }
+    .hero-card--img .hero__text {
+      margin-top: calc(16 * var(--u));
+    }
+    .hero-card .hero__rlogo {
+      height: calc(110 * var(--u));
+      margin-top: calc(16 * var(--u));
+    }
+    .hero-card .hero__line {
+      width: calc(64 * var(--u));
+      margin-block: calc(24 * var(--u));
+    }
+    .hero-card .hero__icon {
+      width: calc(40 * var(--u));
+      height: calc(40 * var(--u));
+    }
+    .hero-card--center .hero__icon + .hero__label {
+      margin-top: calc(12 * var(--u));
+    }
+    .hero-card .hero__gift {
+      height: calc(120 * var(--u));
+      margin-top: calc(8 * var(--u));
+    }
+    .hero-card--center .hero__gift + .hero__text {
+      margin-top: calc(12 * var(--u));
+    }
+    .hero-card .hero__btn {
+      font-size: 12px;
+      padding: max(7px, calc(10 * var(--u))) max(14px, calc(20 * var(--u)));
+    }
+  }
+  /* ── Баннеры на ПК на низком окне: всё внутри уменьшается вместе с высотой баннера ──
+     ЗАКАЗЧИК: на низком окне (баннер ниже 573px) текст наезжал на кнопку, логотип Rituals сжимался.
+     --u — «1px макета» по высоте: высота баннера / 573 (высота = 100cqh + отступы карточки --pad), но не больше 1px — при полной высоте всё как в макете.
+     Тексты не мельче 14px. Ширина текста и кнопка не масштабируются. */
+  @media (min-width: 1000px) {
+    .hero-card {
+      container-type: size;
+      --pad: 64px; /* 100cqh — высота без отступов карточки, добавляем их обратно: 32 + 32 */
+    }
+    .hero-card * {
+      --u: min(1px, calc((100cqh + var(--pad)) / 573));
+      --fs: 18;
+    }
+    .hero-card.hero-card--center {
+      --pad: 56px; /* 24 + 32 */
+      padding-top: 24px; /* + 32px отступ первого элемента ниже = 56px по макету */
+    }
+    .hero-card--center > :first-child {
+      margin-top: calc(32 * var(--u));
+    }
+    .hero-card .hero__label,
+    .hero-card .hero__text {
+      font-size: max(14px, calc(var(--fs) * var(--u)));
+    }
+    .hero-card .hero__logo {
+      height: calc(48 * var(--u));
+      margin-top: calc(16 * var(--u));
+    }
+    .hero-card--img .hero__text {
+      margin-top: calc(16 * var(--u));
+    }
+    .hero-card .hero__rlogo {
+      height: calc(130 * var(--u));
+      margin-top: calc(16 * var(--u));
+      min-height: 0;
+    }
+    .hero-card .hero__line {
+      margin-block: calc(24 * var(--u));
+    }
+    .hero-card .hero__icon {
+      width: calc(50 * var(--u));
+      height: calc(50 * var(--u));
+    }
+    .hero-card--center .hero__icon + .hero__label {
+      margin-top: calc(12 * var(--u));
+    }
+    .hero-card .hero__gift {
+      height: calc(150 * var(--u));
+      margin-top: calc(8 * var(--u));
+      min-height: 0;
+    }
+    .hero-card--center .hero__gift + .hero__text {
+      margin-top: calc(12 * var(--u));
+    }
+  }
+  @screen xxxl {
+    .hero-card * {
+      --fs: 22;
+    }
+  }
+  /* ── Корзина: список товаров ── */
+  /* На ПК список прокручивается сам. Полоса прокрутки по макету: дорожка 4px #EAEAEA, бегунок plum, скругление 2px.
+     Своя полоса видна всегда — и на Mac (системная там прячется), и на Windows её можно тянуть мышью. */
+  @screen lg {
+    .cart-list {
+      overscroll-behavior: contain; /* докрутили до конца — страница под поп-апом не едет */
+    }
+    .cart-list::-webkit-scrollbar {
+      width: 4px;
+    }
+    .cart-list::-webkit-scrollbar-track {
+      background: #eaeaea;
+      border-radius: 2px;
+    }
+    .cart-list::-webkit-scrollbar-thumb {
+      background: #3f2537;
+      border-radius: 2px;
+    }
+    /* Firefox не знает ::-webkit-scrollbar; в Chrome эти свойства отключили бы стили выше, поэтому только для Firefox */
+    @supports (-moz-appearance: none) {
+      .cart-list {
+        scrollbar-width: thin;
+        scrollbar-color: #3f2537 #eaeaea;
+      }
+    }
+  }
+
+  /* ── Карточка товара ──
+     ЗАКАЗЧИК 10.12: рамки при наведении нет — тонкая линия на скруглении местами обрезалась, на телефоне «залипала» */
+  .product-card {
+    @apply card-shadow relative flex h-full flex-col rounded-20 border border-transparent bg-white px-[13px] pb-[14px] lg:rounded-25 lg:px-[16px] lg:pb-[18px];
+  }
+  /* Тег на фото товара. По макету: ПК — 12px, отступы 12×6, рамка 1px сливовая (высота ≈29px);
+     мобильный макет — та же карточка ×0.8 (9.6px), берём 10px и отступы 10×5. */
+  .product-card__badge {
+    @apply inline-flex w-max items-center rounded-60 border border-plum px-[10px] py-[5px] font-primary text-10 font-bold leading-120 tracking-[0.02em] lg:px-[12px] lg:py-[6px] lg:text-12;
+  }
+  .product-card__badge--hit {
+    @apply border-plum bg-plum text-white;
+  }
+  .product-card__badge--new {
+    @apply border-cream bg-cream;
+  }
+  .wish-btn {
+    @apply flex h-[32px] w-[32px] items-center justify-center text-plum transition-transform hover:scale-110;
+  }
+  .wish-btn .icon-fill {
+    @apply opacity-0 transition-opacity;
+  }
+  .wish-btn.is-active .icon-fill {
+    @apply opacity-100;
+  }
+  .buy-btn.is-added {
+    --fill: #ede0d5;
+    --fill-active: #e3d2c4;
+    @apply bg-cream px-sm text-plum;
+  }
+
+  .volume-select {
+    @apply relative;
+  }
+  .volume-select__toggle {
+    @apply flex w-full items-center justify-between rounded-60 border border-black/40 px-sm py-[7px] text-12 font-light transition-colors hover:border-plum lg:text-14;
+  }
+  .volume-select__list {
+    @apply card-shadow invisible absolute inset-x-0 top-[calc(100%+4px)] z-5 overflow-hidden rounded-16 bg-white py-xxs opacity-0 transition-all duration-200;
+  }
+  .volume-select.is-open .volume-select__list {
+    @apply visible opacity-100;
+  }
+  .volume-select.is-open .volume-select__chevron {
+    @apply rotate-180;
+  }
+  .volume-select__option {
+    @apply flex w-full justify-between px-sm py-xs text-13;
+  }
+  .volume-select__option[aria-selected='true'] {
+    @apply font-bold;
+  }
+
+  /* ── Слайдеры (наши элементы управления) ── */
+  /* точки по макету: 8px, шаг 6px, отступ от слайдера 16px (на ПК 32px).
+     --swiper-pagination-bullet-horizontal-gap: 0 — иначе Swiper добавляет свои 4px с каждой стороны */
+  .dots {
+    @apply mt-sm flex justify-center gap-[6px] [--swiper-pagination-bullet-horizontal-gap:0] lg:mt-[30px] lg:gap-[14px];
+  }
+  /* под карточками товаров и отзывов отступ в макете 6px */
+  .dots--card {
+    @apply max-lg:mt-[34px];
+  }
+  .dots .swiper-pagination-bullet {
+    @apply m-0 h-[8px] w-[8px] rounded-full bg-muted opacity-100 transition-colors lg:h-[14px] lg:w-[14px] lg:bg-plum/20;
+  }
+  .dots .swiper-pagination-bullet-active {
+    @apply bg-plum;
+  }
+  /* точки на тёмном фоне (Instagram в футере), по макету: серые, активная розовая, шаг 6px */
+  .dots--light {
+    @apply mt-sm;
+  }
+  .dots--light .swiper-pagination-bullet {
+    @apply bg-muted;
+  }
+  .dots--light .swiper-pagination-bullet-active {
+    @apply bg-rose;
+  }
+  /* ЗАКАЗЧИК: при наведении неактивная точка окрашивается как активная — на всех слайдерах.
+     Только для мыши (hover: hover): на телефоне после касания цвет не «залипает». */
+  @media (hover: hover) {
+    .dots .swiper-pagination-bullet:hover {
+      @apply bg-plum;
+    }
+    .dots--light .swiper-pagination-bullet:hover {
+      @apply bg-rose;
+    }
+  }
+  /* ЗАКАЗЧИК: если все слайды помещаются (например, 4 баннера на широком экране), точек и стрелок нет —
+     Swiper (watchOverflow) сам ставит им *-lock */
+  .dots.swiper-pagination-lock,
+  .swiper-button-lock {
+    @apply hidden;
+  }
+
+  /* слайды выглядывают за край экрана на мобильном; !important — Swiper ставит .swiper { overflow: hidden } */
+  .slider-overflow {
+    overflow: visible !important;
+  }
+
+  /* ── Боковые панели и затемнение ── */
+  .overlay {
+    @apply invisible fixed inset-0 z-110 bg-black/40 opacity-0 transition-all duration-300;
+  }
+  .overlay.is-active {
+    @apply visible opacity-100;
+  }
+  /* Бургер по макету: 320 на мобильном, 420 на ПК (поля 48/40); секции 18/20, ссылки 37px */
+  .drawer {
+    @apply fixed bottom-0 left-0 top-0 z-120 flex w-[320px] max-w-[88vw] -translate-x-full flex-col overflow-hidden bg-white transition-transform duration-300 lg:w-[420px];
+  }
+  .drawer.is-open {
+    @apply translate-x-0;
+    box-shadow: 8px 0 30px rgba(0, 0, 0, 0.2);
+  }
+  .drawer__panel {
+    @apply absolute inset-0 flex flex-col overflow-y-auto bg-white pb-lg transition-transform duration-300 lg:px-[40px] lg:pt-[48px];
+  }
+  .drawer__panel--sub {
+    @apply z-2 translate-x-full;
+  }
+  .drawer__panel--sub.is-active {
+    @apply translate-x-0;
+  }
+  .drawer__group {
+    @apply border-b border-line px-midmd py-[18px];
+  }
+  .drawer__title {
+    @apply mb-[6px] flex items-center gap-[6px] font-secondary text-16 font-bold text-plum;
+  }
+  .drawer__link {
+    @apply flex w-full items-center justify-between gap-xs py-[10px] text-left font-secondary text-14 font-light leading-[17px] text-black transition-colors hover:text-berry;
+  }
+  .drawer__panel--sub .drawer__link {
+    @apply text-plum hover:text-berry;
+  }
+  /* Крестик: в макете без круга; при наведении — светлый круг и berry */
+  .drawer__x {
+    @apply flex h-[32px] w-[32px] shrink-0 items-center justify-center rounded-full text-plum hover:text-berry lg:h-[36px] lg:w-[36px];
+  }
+  .drawer__x--corner {
+    @apply absolute right-[11px] top-[13px] z-1 lg:right-[32px] lg:top-[32px];
+  }
+  .drawer__topbar {
+    @apply flex items-center justify-between gap-[10px] border-b border-line py-sm pl-midmd pr-sm;
+  }
+  .drawer__topbar .drawer__x {
+    @apply lg:h-[32px] lg:w-[32px]; /* верхняя полоса подменю по макету 65px */
+  }
+  .drawer__back {
+    @apply flex items-center gap-xs rounded-full bg-blush py-xs pl-midsm pr-sm font-secondary text-13 font-light text-plum;
+  }
+  .lang-switch {
+    @apply flex items-center gap-[14px] px-midmd pb-[28px] pt-xs;
+  }
+  .lang-switch button {
+    @apply font-secondary text-14 font-light text-plum/45 transition-colors hover:text-plum;
+  }
+  .lang-switch button[aria-pressed='true'] {
+    @apply font-bold text-plum;
+  }
+
+  /* ── Поиск (макет search_pc / search_mob) ── */
+  .search {
+    @apply relative;
+  }
+  .search [hidden] {
+    display: none; /* сильнее flex у .search__list */
+  }
+  .search input[type='search']::-webkit-search-cancel-button,
+  .search input[type='search']::-webkit-search-decoration {
+    -webkit-appearance: none;
+    appearance: none;
+    display: none;
+  }
+  .search__input {
+    @apply h-[44px] w-full rounded-60 border-[1.5px] border-transparent bg-transparent font-primary text-14 font-normal text-black outline-none transition-[border-color,background-color,padding] duration-300 placeholder:text-black/40;
+  }
+  .search__icon {
+    transition:
+      left 0.3s,
+      width 0.3s,
+      height 0.3s;
+  }
+  /* «очистить» — просто крестик без круга (решение заказчика), 16px; область нажатия 30px */
+  .search__clear {
+    @apply absolute hidden h-[30px] w-[30px] items-center justify-center text-plum transition-colors duration-300 hover:text-berry;
+  }
+  .search.has-value .search__clear {
+    @apply flex;
+  }
+  .search__drop {
+    @apply invisible absolute left-0 top-[calc(100%+10px)] z-130 w-full overflow-hidden rounded-24 bg-white opacity-0 shadow-[0_16px_40px_rgba(38,20,31,0.18)] transition-all duration-200 lg:min-w-[380px];
+  }
+  .search.is-open .search__drop {
+    @apply visible opacity-100;
+  }
+  .search__label {
+    /* по макету 10.12: ПК Montserrat Bold 11, ls 10%, чёрный 50%; мобильный — RF Dewi Bold 11, ls 8%, plum 55% */
+    @apply px-midmd pb-xs pt-midmd font-primary text-11 font-bold uppercase tracking-[0.1em] text-black/50;
+  }
+  /* много результатов — прокрутка внутри списка, «Дивитись усі» остаётся внизу на месте */
+  .search__list {
+    @apply flex max-h-[280px] flex-col gap-xxs overflow-y-auto px-midmd;
+    overscroll-behavior: contain;
+    touch-action: pan-y;
+    -webkit-overflow-scrolling: touch;
+  }
+  .search__list::-webkit-scrollbar {
+    width: 4px;
+  }
+  .search__list::-webkit-scrollbar-track {
+    background: #eaeaea;
+    border-radius: 2px;
+  }
+  .search__list::-webkit-scrollbar-thumb {
+    background: #3f2537;
+    border-radius: 2px;
+  }
+  @supports (-moz-appearance: none) {
+    .search__list {
+      scrollbar-width: thin;
+      scrollbar-color: #3f2537 #eaeaea;
+    }
+  }
+  .search__item {
+    @apply flex items-center gap-midsm rounded-12 px-[10px] py-[7px];
+  }
+  /* фото товара слева от бренда и названия — белая плитка, как превью товара в отзывах */
+  .search__thumb {
+    @apply flex h-[44px] w-[44px] shrink-0 items-center justify-center overflow-hidden rounded-8 border border-line bg-white;
+  }
+  .search__thumb img {
+    @apply h-[36px] w-auto object-contain;
+  }
+  .search__brand {
+    @apply block font-primary text-10 font-semibold uppercase leading-120 tracking-[0.12em] text-plum;
+  }
+  .search__name {
+    @apply mt-[2px] line-clamp-2 font-primary text-13 font-semibold leading-130 text-black lg:text-14; /* украинские названия длинные — до двух строк */
+  }
+  /* ЗАКАЗЧИК: ничего не нашли — серая строка вместо списка */
+  .search__empty {
+    @apply px-midmd py-midmd font-primary text-14 font-light text-black/50;
+  }
+  .search__foot {
+    @apply px-midmd pb-midmd pt-midsm;
+  }
+  /* «Дивитись усі (24)» в поиске по макету ПК — 14 Bold, на мобильном тоже */
+  .search__all {
+    /* ЗАКАЗЧИК: аккуратнее — Montserrat SemiBold 14, высота строки 100%, ПК и мобильный */
+    @apply font-primary text-14 font-semibold leading-100;
+  }
+
+  /* ПК: в покое — без рамки и фона; при фокусе/вводе — белое поле с рамкой plum 60% и шире (до 440px) */
+  /* в покое не больше 75% колонки, чтобы на узких ПК (1000–1300) тоже было куда расширяться */
+  .search--pc {
+    max-width: min(300px, 75%);
+    transition: max-width 0.4s cubic-bezier(0.22, 0.61, 0.36, 1);
+  }
+  @screen xxl {
+    .search--pc {
+      max-width: min(360px, 75%);
+    }
+  }
+  .search--pc:focus-within,
+  .search--pc.is-open,
+  .search--pc.has-value {
+    max-width: min(100%, 440px);
+  }
+  .search--pc .search__icon {
+    left: 0;
+  }
+  .search--pc .search__input {
+    @apply pl-[30px] pr-[132px] xxxl:pl-[49px] xxxl:font-secondary xxxl:text-16 xxxl:font-light;
+  }
+  .search--pc:focus-within .search__input,
+  .search--pc.has-value .search__input {
+    @apply border-plum bg-white pl-[44px];
+  }
+  /* активное поле: иконка уезжает внутрь и становится меньше (по макету) */
+  .search--pc:focus-within .search__icon,
+  .search--pc.has-value .search__icon {
+    left: 16px;
+    width: 18px;
+    height: 18px;
+  }
+  .search--pc .search__clear {
+    @apply right-[96px];
+  }
+  .search__submit {
+    @apply absolute right-[4px] h-[30px] rounded-60 bg-plum px-[20px] font-primary text-12 font-bold text-white;
+  }
+  /* С 1600 — размеры из макета (ПК 1920). В покое: иконка 28px, плейсхолдер Dewi 16.
+     Активное поле: 520×52, рамка plum 1.5px, иконка 22px в 18px от края, текст Montserrat 15 с 52px,
+     «очистить» — круг 30px, «Пошук» — 103px. */
+  @screen xxxl {
+    .search--pc .search__icon {
+      width: 28px;
+      height: 28px;
+    }
+    .search--pc:focus-within,
+    .search--pc.is-open,
+    .search--pc.has-value {
+      max-width: min(100%, 520px);
+    }
+    .search--pc:focus-within .search__input,
+    .search--pc.has-value .search__input {
+      @apply h-[52px] pl-[52px] pr-[167px] font-primary text-15 font-normal;
+    }
+    .search--pc:focus-within .search__icon,
+    .search--pc.has-value .search__icon {
+      left: 18px;
+      width: 22px;
+      height: 22px;
+    }
+    .search--pc .search__clear {
+      @apply right-[125px];
+    }
+    .search--pc .search__submit {
+      @apply right-[10px] h-[31px] w-[103px] px-0 font-secondary;
+    }
+  }
+
+  /* Мобильный: поле с рамкой; результаты раскрываются внутри карточки шапки, категории прячутся */
+  .search--mob .search__icon {
+    left: 16px;
+  }
+  .search--mob .search__input {
+    @apply h-[44px] border-line bg-white pl-[42px] pr-[40px] text-16;
+  }
+  .search--mob:focus-within .search__input,
+  .search--mob.has-value .search__input {
+    @apply border-plum;
+  }
+  .search--mob .search__clear {
+    @apply right-[6px];
+  }
+  /* ЗАКАЗЧИК: на мобильном крестик при нажатии и удержании не меняет цвет (без hover / active) и без белой подсветки iOS
+     (выделение и меню при долгом нажатии) */
+  @media (max-width: 999px) {
+    .search--mob .search__clear,
+    .search--mob .search__clear:hover,
+    .search--mob .search__clear:active {
+      @apply text-plum;
+      background: transparent;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-touch-callout: none;
+      -webkit-user-select: none;
+      user-select: none;
+      transition: none;
+    }
+  }
+  @media (max-width: 999px) {
+    /* Скругление — у белой карточки, а не overflow: hidden у шапки: обрезка, которая включается и выключается
+       вместе с поиском, заставляла браузер перерисовывать шапку, и иконки при закрытии дёргались на полпикселя */
+    body.search-open .header {
+      @apply bg-white;
+      box-shadow: 0 12px 30px rgba(64, 38, 56, 0.15);
+      border-radius: 0 0 24px 24px;
+    }
+    body.search-open .header__card {
+      border-radius: 0 0 24px 24px;
+    }
+    .search--mob .search__drop {
+      position: static;
+      display: none;
+      margin-top: 12px;
+      border-radius: 0;
+      box-shadow: none;
+    }
+    .search--mob.is-open .search__drop {
+      display: block;
+    }
+    .search--mob .search__label {
+      @apply px-0 pt-0 font-secondary text-11 tracking-[0.08em] text-plum/[0.55];
+    }
+    /* список занимает экран до низа (минус шапка и «Дивитись усі»), страница под ним не прокручивается —
+       иначе в мобильном Chrome жест уходил странице и прокрутка списка обрывалась.
+       Без overflow: hidden у html: его снятие при закрытии поиска на телефоне (Safari, Chrome) заставляло браузер
+       пересчитать экран под свои панели, и всё в шапке вздрагивало. Вместо него — overscroll-behavior у списка
+       и блок жестов вне списка в initSearch (touchmove / wheel). */
+    .search--mob .search__list {
+      @apply gap-sm px-0 pr-xs;
+      max-height: min(300px, max(160px, calc(100dvh - 300px)));
+      overscroll-behavior: contain;
+    }
+    .search--mob .search__item {
+      --fill: transparent;
+      --fill-active: transparent;
+      @apply p-0;
+    }
+    .search--mob .search__foot {
+      @apply px-0 pb-xs pt-sm;
+    }
+    .header:has(.search.is-open) nav {
+      display: none;
+    }
+  }
+
+  /* затемнение под шапкой при открытом поиске (plum 45%, как в макете) */
+  .search-overlay {
+    @apply pointer-events-none invisible fixed inset-0 z-[90] opacity-0 transition-all duration-300;
+    background: rgba(63, 37, 55, 0.45);
+  }
+  body.search-open .search-overlay {
+    @apply pointer-events-auto visible opacity-100;
+  }
+  body.search-open .header:not(.is-scrolled) {
+    @apply bg-ivory;
+  }
+
+  /* ── Отзывы ── */
+  .review-card {
+    @apply flex h-full flex-col overflow-hidden rounded-25 bg-white;
+    box-shadow:
+      0 0 4px rgba(0, 0, 0, 0.04),
+      0 8px 16px rgba(0, 0, 0, 0.08);
+  }
+  .review-card__text {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 5;
+    overflow: hidden;
+  }
+
+  /* ── SEO-текст ── */
+  .seo-text {
+    @apply relative overflow-hidden transition-[max-height] duration-500;
+    max-height: 140px;
+  }
+  .seo-text::after {
+    content: '';
+    @apply pointer-events-none absolute inset-x-0 bottom-0 h-[60px] bg-gradient-to-t from-ivory to-transparent transition-opacity duration-300;
+  }
+  .seo-text.is-open::after {
+    @apply opacity-0;
+  }
+  .seo-text p + p {
+    @apply mt-xs;
+  }
+
+  /* ── Аккордеон футера (мобильный) ── */
+  .f-acc__body {
+    @apply overflow-hidden transition-[max-height] duration-300 max-lg:max-h-0;
+  }
+  .f-acc.is-open .f-acc__chevron {
+    @apply rotate-180;
+  }
+  .footer-link {
+    @apply text-15 leading-[18px] text-white/90 transition-colors hover:text-rose lg:leading-normal;
+  }
+
+  .qty {
+    @apply inline-flex items-center rounded-60 border border-line;
+  }
+  .qty {
+    @apply bg-white px-xxs;
+  }
+  .qty button {
+    @apply flex h-[30px] w-[30px] items-center justify-center text-black transition-colors hover:text-berry disabled:text-muted;
+  }
+  .qty input {
+    @apply w-[16px] bg-transparent text-center text-14 font-bold text-black outline-none lg:text-16;
+  }
+  .progress {
+    @apply h-[6px] overflow-hidden rounded-60 bg-cream;
+  }
+  .progress__bar {
+    @apply h-full rounded-60 bg-rose transition-[width] duration-500;
+  }
+  .progress.is-full .progress__bar {
+    @apply bg-plum;
+  }
+
+  /* ── Строка корзины ── */
+  /* ЗАКАЗЧИК: цена в строке всегда чёрная, и со скидкой тоже (в макете скидочная — berry); старая цена зачёркнута */
+  .cart-item [data-ci-price] {
+    color: #000;
+  }
+  /* удаление: JS ставит .is-removing и через 250 мс (CONFIG.removeAnimation) убирает строку */
+  .cart-item {
+    transition:
+      opacity 0.25s,
+      transform 0.25s;
+  }
+  .cart-item.is-removing {
+    opacity: 0;
+    transform: translateX(20px);
+  }
+
+  /* Крестик у плашки доставки в корзине. Макет 10.12: иконка 8×8 сливовая, справа 12 / сверху 10 (ПК и мобильный).
+     Кнопка 24×24 вокруг неё (удобнее попасть). Наведение — как у других крестиков корзины: ягодный цвет + белый круг. */
+  .delivery-close {
+    @apply absolute right-[8px] top-[6px] flex h-[24px] w-[24px] items-center justify-center rounded-full text-plum hover:text-berry active:text-plum-active;
+    touch-action: manipulation; /* без ожидания двойного касания */
+  }
+  /* на телефоне область нажатия 44px, сам крестик прежний */
+  .delivery-close::after {
+    @apply absolute -inset-[10px] lg:hidden;
+    content: '';
+  }
+
+  /* ══ Внутренние страницы (макет 10.12) ══
+     Шапка страницы: хлебные крошки (Montserrat Light 14, разделитель «/», между ними 8) и заголовок
+     (RF Dewi Bold 24 / ПК 40, счётчик в скобках через 8 / ПК 12). Отступы: мобильный 24 сверху, 12 между крошками и заголовком,
+     8 снизу; ПК — 40 сверху, 16 между, 40 до содержимого. */
+  .page-head {
+    @apply pb-xs pt-md lg:pb-xl lg:pt-xl;
+  }
+  .page-head__row {
+    @apply mt-midsm flex flex-wrap items-end justify-between gap-sm lg:mt-sm;
+  }
+  .breadcrumbs {
+    @apply flex flex-wrap items-center gap-xs font-primary text-14 font-light leading-120 text-black;
+  }
+  .breadcrumbs a {
+    @apply transition-colors hover:text-berry;
+  }
+  .page-title {
+    @apply flex flex-wrap gap-xs font-secondary text-24 font-bold leading-120 text-plum lg:gap-midsm lg:text-40;
+  }
+
+  /* ── «Бренди» ── буквы-фильтр и строки «буква — бренды» */
+  .brand-letters {
+    @apply flex flex-wrap gap-x-xxs border-b border-line pb-midsm lg:gap-y-xxs lg:pb-md;
+  }
+  .letter-btn {
+    --fill: #fff1f3;
+    --fill-active: #efcad0;
+    --fill-border: 0px;
+    @apply flex h-[40px] min-w-[40px] items-center justify-center rounded-full text-15 font-semibold text-black hover:text-plum lg:text-16;
+  }
+  .letter-btn--all {
+    @apply px-sm;
+  }
+  .letter-btn[aria-pressed='true'] {
+    --fill: #3f2537;
+    --fill-active: #3f2537;
+    @apply bg-plum text-white;
+  }
+  .letter-btn:disabled {
+    @apply pointer-events-none font-light text-black/30;
+  }
+  .brand-row {
+    @apply flex items-start gap-xs py-[10px] last:pb-0 lg:gap-lg lg:py-midmd;
+    animation: choice-in 0.35s ease both;
+  }
+  .brand-row[hidden] {
+    display: none;
+  }
+  /* линия — только между видимыми строками */
+  .brand-row:not([hidden]) ~ .brand-row {
+    @apply border-t border-line;
+  }
+  .brand-row__letter {
+    @apply w-[28px] shrink-0 text-center font-secondary text-20 font-bold leading-[40px] text-plum lg:w-[40px] lg:text-24 lg:leading-[48px];
+  }
+  .brand-chip {
+    @apply flex h-[40px] items-center rounded-60 border border-line bg-white px-sm text-14 font-semibold text-black hover:border-plum hover:text-white lg:h-[48px] lg:px-md lg:text-15;
+  }
+
+  /* Шаги заказа (оформление, «Дякуємо»): кружок 26, линия между шагами 16 / ПК 48. Пройденный — сливовый с галочкой,
+     текущий — сливовый с номером и жирной подписью, будущий — белый с серой обводкой */
+  .steps {
+    @apply flex flex-wrap items-center gap-[6px] lg:gap-midsm;
+  }
+  .steps__line {
+    @apply h-px w-[16px] bg-line lg:w-[48px];
+  }
+  .step {
+    @apply flex items-center gap-xs text-12 text-black lg:text-14;
+  }
+  .step__num {
+    @apply flex h-[26px] w-[26px] shrink-0 items-center justify-center rounded-full border border-line text-12 font-semibold;
+  }
+  .step.is-done .step__num,
+  .step.is-current .step__num {
+    @apply border-plum bg-plum text-white;
+  }
+  .step.is-current {
+    @apply font-semibold;
+  }
+  a.step {
+    @apply transition-colors hover:text-berry;
+  }
+
+  /* ── «Дякуємо за замовлення» (макет 815:11688 / 815:12026): фото на всю ширину с отступами как у шапки (12 / ПК 48),
+     затемнение сливовым: ПК слева направо 85% → 45% (60%) → 15%, мобильный сверху вниз ── */
+  .ty-hero__bg {
+    @apply absolute inset-x-[12px] inset-y-0 overflow-hidden rounded-24 lg:inset-x-[48px] lg:rounded-35;
+  }
+  .ty-hero__bg::after {
+    content: '';
+    @apply absolute inset-0;
+    background: linear-gradient(180deg, rgb(63 37 55 / 0.85) 0%, rgb(63 37 55 / 0.45) 60%, rgb(63 37 55 / 0.15) 100%);
+  }
+  @screen lg {
+    .ty-hero__bg::after {
+      background: linear-gradient(90deg, rgb(63 37 55 / 0.85) 0%, rgb(63 37 55 / 0.45) 60%, rgb(63 37 55 / 0.15) 100%);
+    }
+  }
+  .breadcrumbs--light {
+    @apply text-white/70;
+  }
+  .breadcrumbs--light [aria-current] {
+    @apply text-white;
+  }
+  .breadcrumbs--light a {
+    @apply hover:text-white;
+  }
+  .ty-card {
+    @apply flex max-w-[640px] flex-col gap-sm rounded-20 bg-plum p-midmd text-white lg:gap-midmd lg:rounded-24 lg:bg-plum/50 lg:p-lg lg:backdrop-blur-[16px];
+  }
+
+  /* ══ Личный кабинет (макет 815:4589 и др.) ══
+     ПК: слева меню 320 (белая карточка r24), справа белая карточка раздела r32 с отступом 40, между ними 40.
+     Мобильный: вместо меню — выпадающий список разделов (52, r26), содержимое без общей карточки. */
+  .acc {
+    @apply mt-md grid items-start gap-md pb-xxl lg:mt-0 lg:grid-cols-[320px_minmax(0,1fr)] lg:gap-xl lg:pb-120px;
+  }
+  .acc-nav {
+    @apply flex flex-col gap-xxs rounded-24 bg-white px-sm py-[28px] max-lg:hidden;
+  }
+  .acc-nav__title {
+    @apply mb-midsm border-b border-line px-sm pb-sm text-18 font-semibold text-plum;
+  }
+  .acc-link {
+    @apply flex h-[48px] items-center gap-midsm rounded-24 px-sm text-15 text-black;
+  }
+  .acc-link svg {
+    @apply h-[32px] w-[32px] shrink-0 text-plum;
+  }
+  .acc-link.is-active {
+    @apply bg-blush font-semibold text-plum;
+  }
+  .acc-link--logout,
+  .acc-link--logout svg {
+    @apply text-berry;
+  }
+  .badge-sale {
+    @apply rounded-[10px] bg-berry px-xs py-[3px] text-11 font-semibold leading-none text-white;
+  }
+  /* мобильный список разделов */
+  .acc-select {
+    @apply relative lg:hidden;
+  }
+  .acc-select > summary {
+    @apply flex h-[52px] cursor-pointer list-none items-center justify-between rounded-[26px] border border-line bg-white px-midmd text-14 font-semibold text-plum [&::-webkit-details-marker]:hidden;
+  }
+  .acc-select > summary svg.chevron {
+    @apply transition-transform;
+  }
+  .acc-select[open] > summary svg.chevron {
+    @apply rotate-180;
+  }
+  .acc-select__menu {
+    @apply card-shadow absolute inset-x-0 top-[calc(100%+8px)] z-20 flex flex-col gap-xxs rounded-24 bg-white p-xs;
+  }
+  .acc-select .acc-link svg {
+    @apply h-[24px] w-[24px];
+  }
+  .acc-main {
+    @apply flex min-w-0 flex-col gap-sm lg:gap-[28px] lg:rounded-32 lg:bg-white lg:p-xl;
+  }
+  .acc-title {
+    @apply text-20 font-semibold leading-120 text-plum lg:text-26;
+  }
+  /* ЗАКАЗЧИК 10.12: статус заказа: в обработке — кремовый, выполнен — зелёный (цвета Success из UI-кита), отменён — розовый */
+  .status {
+    @apply inline-flex items-center whitespace-nowrap rounded-[14px] px-midsm py-[5px] text-12 font-semibold lg:rounded-16 lg:px-[14px] lg:py-[6px] lg:text-13;
+  }
+  .status--processing {
+    @apply bg-cream text-plum;
+  }
+  .status--done {
+    @apply bg-[#EAF7EF] text-success;
+  }
+  .status--cancelled {
+    @apply bg-blush text-berry;
+  }
+  /* «Підписку скасовано» в «Моїх підписках» — серый, по макету */
+  .status--off {
+    @apply bg-line text-black;
+  }
+  .button-line {
+    @apply inline-flex h-[44px] items-center justify-center rounded-22 border border-plum px-md text-14 font-semibold text-plum hover:text-white active:text-white lg:h-[40px] lg:rounded-20 lg:px-[28px];
+  }
+  /* список заказов: до 1200px — карточки (№ + статус / дата + сумма / кнопка), шире — строки таблицы 72px.
+     ЗАКАЗЧИК: на 1000–1199 таблице тесно, поэтому там тоже карточки (на белом фоне раздела — кремовые с рамкой) */
+  .orders-head {
+    @apply hidden border-b border-line py-midsm text-13 text-black midlg:grid;
+  }
+  .orders-head,
+  .order-row {
+    grid-template-columns: 18% 18% 22% 18% 1fr;
+  }
+  .order-row {
+    @apply grid items-center gap-x-xs gap-y-midsm rounded-20 bg-white p-sm text-14 midlg:gap-x-0 midlg:rounded-none midlg:border-b midlg:border-line midlg:bg-transparent midlg:px-0 midlg:py-sm midlg:text-15;
+    grid-template-areas: 'num status' 'date sum' 'btn btn';
+  }
+  @screen midlg {
+    .order-row {
+      grid-template-areas: 'num date status sum btn';
+    }
+  }
+  @media (max-width: 1199.98px) {
+    .order-row {
+      grid-template-columns: 1fr auto;
+    }
+  }
+  .order-row__num {
+    grid-area: num;
+    @apply text-16 font-semibold text-plum midlg:text-15;
+  }
+  .order-row__date {
+    grid-area: date;
+  }
+  .order-row__status {
+    grid-area: status;
+    @apply justify-self-end midlg:justify-self-start;
+  }
+  .order-row__sum {
+    grid-area: sum;
+    @apply justify-self-end text-15 font-semibold midlg:justify-self-start;
+  }
+  .order-row__btn {
+    grid-area: btn;
+    @apply w-full midlg:w-auto midlg:justify-self-end;
+  }
+  @media (min-width: 1000px) and (max-width: 1199.98px) {
+    .order-row {
+      @apply border border-line bg-ivory;
+    }
+  }
+  /* пагинация: круги 40 / ПК 44, текущая — сливовая, между ними 12 */
+  .pagination {
+    @apply flex items-center justify-center gap-midsm;
+  }
+  .page-btn {
+    @apply flex h-[40px] w-[40px] items-center justify-center rounded-full bg-white text-14 font-semibold text-black shadow-[0_4px_14px_rgba(63,37,55,0.12)] lg:h-[44px] lg:w-[44px];
+  }
+  .page-btn[aria-current='page'] {
+    --fill: #3f2537;
+    --fill-active: #3f2537;
+    @apply bg-plum text-white;
+  }
+  .page-btn[aria-disabled='true'] {
+    @apply pointer-events-none text-muted;
+  }
+  .status--active {
+    @apply bg-plum text-white;
+  }
+  /* ── «Мої підписки» (815:5083 / 815:5780) ── */
+  .sub-search .search__input-wrap {
+    @apply relative flex h-[52px] items-center gap-midsm rounded-[26px] border border-plum bg-white px-midmd;
+  }
+  .sub-search input {
+    @apply h-full min-w-0 flex-1 bg-transparent text-15 text-black outline-none placeholder:font-light placeholder:text-black/50;
+  }
+  .sub-search .search__drop {
+    @apply top-[calc(100%+8px)] z-20 lg:min-w-0; /* ниже фиксированной шапки (z-100) */
+  }
+  .sub-search .search__list {
+    @apply py-xs;
+  }
+  .sub-card {
+    @apply flex flex-col gap-[14px] rounded-20 border border-line bg-white p-sm lg:rounded-24 lg:p-midmd midlg:flex-row midlg:items-center midlg:gap-md midlg:pr-[28px];
+  }
+  .sub-card.is-cancelled {
+    @apply bg-transparent lg:bg-ivory;
+  }
+  .sub-card__thumb {
+    @apply flex h-[92px] w-[80px] shrink-0 items-center justify-center overflow-hidden rounded-12 bg-white lg:h-[128px] lg:w-[112px];
+  }
+  /* Фирменное уведомление (UI-кит 815:6077): светло-зелёное, зелёная рамка, круг с галочкой, крестик.
+     Встаёт в ту же стопку уведомлений (.toasts), исчезает само через CONFIG.noticeDuration */
+  .notice {
+    @apply pointer-events-auto flex w-[343px] max-w-[calc(100vw-32px)] items-center gap-midsm rounded-16 border border-success bg-[#EAF7EF] p-[14px] text-plum shadow-[0_8px_24px_rgba(0,0,0,0.14)] transition-[opacity,transform] duration-300;
+  }
+  .notice.is-hiding {
+    @apply translate-x-sm opacity-0;
+  }
+  .notice__icon {
+    @apply flex h-[32px] w-[32px] shrink-0 items-center justify-center rounded-full bg-success text-white;
+  }
+  /* ошибка (UI-кит 425:26) */
+  .notice--error {
+    @apply border-[#D64545] bg-[#FDECEC];
+  }
+  .notice--error .notice__icon {
+    @apply bg-[#D64545];
+  }
+  .notice__title {
+    @apply font-secondary text-14 font-bold leading-120;
+  }
+  .notice__text {
+    @apply mt-[2px] font-secondary text-12 leading-120;
+  }
+  .notice__close {
+    @apply ml-auto flex h-[18px] w-[18px] shrink-0 items-center justify-center text-plum transition-colors hover:text-berry;
+  }
+  /* поле пароля с «глазиком» */
+  .pass-field {
+    @apply relative;
+  }
+  .pass-field .input {
+    @apply pr-[52px];
+  }
+  .pass-toggle {
+    @apply absolute right-midmd top-1/2 flex h-[24px] w-[24px] -translate-y-1/2 items-center justify-center text-black transition-colors hover:text-berry;
+  }
+
+  /* пустое состояние (нет заказов, пустой список бажань) */
+  .empty-state {
+    @apply flex flex-col items-center gap-[14px] rounded-20 bg-white px-midmd py-xl text-center lg:gap-[18px] lg:rounded-none lg:bg-transparent lg:px-xl lg:py-64px;
+  }
+  .empty-state__icon {
+    @apply mb-xxs flex h-[120px] w-[120px] items-center justify-center rounded-full bg-blush text-plum lg:mb-0 lg:h-[148px] lg:w-[148px];
+  }
+  .empty-state__icon svg {
+    @apply h-[52px] w-[52px] lg:h-[64px] lg:w-[64px];
+  }
+
+  /* ── Оформление заказа (макет 815:10664 / 815:11189) ── */
+  .checkout {
+    @apply mt-midmd grid items-start gap-[28px] pb-xxl lg:mt-0 lg:grid-cols-2 lg:gap-64px lg:pb-120px;
+  }
+  .checkout-block {
+    @apply flex flex-col gap-sm lg:gap-midmd;
+  }
+  .checkout-title {
+    @apply text-20 font-semibold leading-120 text-plum lg:text-26;
+  }
+  .checkout-subtitle {
+    @apply text-15 font-semibold text-black lg:text-16;
+  }
+  /* вкладки «Замовляю вперше / Я постійний клієнт»: общая линия снизу, у активной — сливовая 2px */
+  .tabs {
+    @apply flex gap-sm border-b border-line lg:gap-xl;
+  }
+  .tab {
+    @apply -mb-px whitespace-nowrap border-b-2 border-transparent pb-xs text-16 text-black transition-colors hover:text-berry lg:pb-[18px] xl:text-20;
+  }
+  .tab.is-active {
+    @apply border-plum font-semibold text-plum;
+  }
+  .field-label {
+    @apply mb-xs flex items-baseline gap-xxs text-14 text-black;
+  }
+  .field-label i {
+    @apply font-semibold not-italic text-berry;
+  }
+  .field-label small {
+    @apply text-13 font-light text-black/70;
+  }
+  .input--lg {
+    @apply h-[52px] px-midmd text-14 lg:text-14;
+  }
+  .select {
+    @apply relative block scroll-mt-[72px]; /* свёрнутая шапка 54px + воздух */
+  }
+  .select select {
+    @apply cursor-pointer appearance-none pr-xl invalid:text-black/50;
+  }
+  /* Фирменный список (initSelects): родной select остаётся под кнопкой — хранит значение и уходит в форму.
+     Слои: открытый список z-20, шапка z-100, меню z-120 */
+  .select.is-ready select {
+    @apply pointer-events-none absolute inset-0 opacity-0;
+  }
+  .select__btn {
+    @apply flex cursor-pointer items-center pr-xl text-left;
+  }
+  .select__btn.is-empty {
+    @apply text-black/50;
+  }
+  .select.is-open .select__btn {
+    @apply border-plum;
+  }
+  .select > svg {
+    @apply transition-transform duration-200;
+  }
+  .select.is-open > svg {
+    @apply rotate-180;
+  }
+  .select__drop {
+    @apply card-shadow invisible absolute inset-x-0 top-[calc(100%+8px)] z-20 overflow-hidden rounded-24 bg-white p-xs opacity-0 transition-[opacity,visibility] duration-200;
+  }
+  .select.is-up .select__drop {
+    @apply bottom-[calc(100%+8px)] top-auto;
+  }
+  .select.is-open .select__drop {
+    @apply visible opacity-100;
+  }
+  /* у поля с анимацией появления свой слой: поднимаем его, чтобы список был над полями ниже */
+  .choice-panel:has(.select.is-open) {
+    @apply relative z-20;
+  }
+  .select__search {
+    @apply mb-xs flex h-[44px] items-center gap-[10px] rounded-60 border border-line px-sm text-plum transition-[border-color] focus-within:border-plum;
+  }
+  .select__search input {
+    @apply h-full min-w-0 flex-1 bg-transparent text-16 font-light text-black outline-none placeholder:text-black/50 lg:text-14; /* 16px — iPhone не увеличивает страницу */
+  }
+  .select__list {
+    @apply max-h-[232px] overflow-y-auto outline-none;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: #3f2537 #eaeaea;
+  }
+  .select__option {
+    @apply cursor-pointer rounded-12 px-midsm py-[11px] text-14 leading-130 text-black;
+  }
+  .select__option.is-current {
+    @apply bg-blush;
+  }
+  .select__option[aria-selected='true'] {
+    @apply font-semibold text-plum;
+  }
+  .select__empty {
+    @apply px-midsm py-[11px] text-14 font-light text-black/50;
+  }
+  .select [hidden] {
+    display: none;
+  }
+  .select > svg {
+    @apply pointer-events-none absolute right-midmd top-1/2 -translate-y-1/2 text-black;
+  }
+  /* радио-кнопка по UI-киту: 20×20, выключена — серая обводка 1.5, включена — сливовое кольцо 6 */
+  .radio {
+    @apply h-[20px] w-[20px] shrink-0 cursor-pointer appearance-none rounded-full border-[1.5px] border-line bg-white transition-[border] checked:border-[6px] checked:border-plum focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-plum;
+  }
+  .option {
+    @apply flex cursor-pointer flex-wrap items-center gap-midsm py-midsm text-15 font-semibold text-black;
+  }
+  .option__note {
+    @apply font-light;
+  }
+  .option__desc {
+    @apply w-full pl-[66px] text-13 font-light leading-160 text-black;
+    animation: choice-in 0.35s ease both;
+  }
+  /* ЗАКАЗЧИК 10.12: описание видно только у выбранного способа */
+  .radio:not(:checked) ~ .option__desc {
+    display: none;
+  }
+  /* поля выбранного способа доставки / оплаты: JS снимает hidden, блок мягко появляется */
+  .choice-panel {
+    @apply m-0 min-w-0 border-0 p-0;
+    animation: choice-in 0.35s ease both;
+  }
+  .choice-panel[hidden] {
+    display: none;
+  }
+  @keyframes choice-in {
+    from {
+      opacity: 0;
+      transform: translate3d(0, 8px, 0);
+    }
+  }
+  /* ── Подтверждение номера (verification.html) ── */
+  .code-fields {
+    @apply grid grid-cols-4 gap-midsm lg:gap-md;
+  }
+  .code-input {
+    @apply h-[60px] rounded-18 px-0 text-center text-24 font-semibold text-plum lg:h-[72px] lg:rounded-20 lg:text-30;
+  }
+  .order-card {
+    @apply flex flex-col gap-midmd rounded-24 bg-white px-midmd py-md lg:rounded-32 lg:p-lg;
+  }
+  /* строка товара в «Ваше замовлення»: превью 64×72, счётчик 28 высотой */
+  .qty--sm {
+    @apply rounded-16 px-xxs;
+  }
+  .qty--sm button {
+    @apply h-[26px] w-[22px];
+  }
+  .qty--sm input {
+    @apply text-13 lg:text-13;
+  }
+
+  /* ── Плашка «Товар додано до кошика» ── */
+  .added-popup {
+    @apply card-shadow invisible absolute -right-sm top-[calc(100%+12px)] z-130 w-[360px] max-w-[calc(100vw-32px)] rounded-16 bg-white p-midmd opacity-0 transition-all duration-300 lg:-right-md;
+    transform: translateY(-8px);
+  }
+  .added-popup.is-active {
+    @apply visible opacity-100;
+    transform: none;
+  }
+
+  /* ── Появление первого экрана при открытии страницы ──
+     ЗАКАЗЧИК: как в ТПК — сначала баннеры проявляются (только прозрачность, все вместе),
+     следом блок преимуществ целиком подлетает снизу на 50px. 1.2 с, кривая ease.
+     Чистый CSS: стартует с первым кадром, не ждёт скриптов; transform/opacity не сдвигают раскладку. */
+  @keyframes intro-fade {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes intro-up {
+    from {
+      opacity: 0;
+      transform: translate3d(0, 50px, 0);
+    }
+  }
+  .intro-fade {
+    animation: intro-fade 1.2s ease both;
+  }
+  .intro-up {
+    animation: intro-up 1.2s ease 0.2s both;
+  }
+
+  /* ── Появление блоков при прокрутке ([data-aos]) ── */
+  [data-aos] {
+    transition:
+      opacity 0.6s ease,
+      transform 0.6s ease;
+  }
+  [data-aos='fade-up-small'] {
+    opacity: 0;
+    transform: translate3d(0, 24px, 0);
+  }
+  [data-aos].aos-animate {
+    opacity: 1;
+    transform: none;
+  }
+  [data-aos-delay='50'] {
+    transition-delay: 0.05s;
+  }
+  [data-aos-delay='100'] {
+    transition-delay: 0.1s;
+  }
+  [data-aos-delay='150'] {
+    transition-delay: 0.15s;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    /* !important — перебить transition-delay из [data-aos-delay] и анимации */
+    .intro-fade,
+    .intro-up {
+      animation: none !important;
+    }
+    [data-aos] {
+      opacity: 1 !important;
+      transform: none !important;
+      transition: none !important;
+    }
+    html {
+      scroll-behavior: auto;
+    }
+  }
+}
+
+@layer utilities {
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+}
+
+/* Посты Instagram на ПК — 275×380 по макету 10.12 (в разметке aspect-[290/380] — старый макет; CSS перебивает, HTML не трогаем) */
+@media (min-width: 1000px) {
+  [data-slider='insta'] .swiper-slide > a {
+    aspect-ratio: 275 / 380;
+  }
+}
+/* ── Слайдеры до запуска Swiper ──
+   Скрипты грузятся после страницы (defer, CDN). Пока Swiper не запустился, слайды раскладываются CSS-ом
+   так же, как их потом поставит Swiper, иначе при загрузке баннер на всю ширину и страница прыгает.
+   --spv и --gap = slidesPerView и spaceBetween из initSliders (js/scripts.js) — менять вместе. */
+/* базовое из swiper-bundle.css: он грузится с CDN позже нашего CSS, а до него слайды не должны вылезать за слайдер */
+.swiper {
+  position: relative;
+  overflow: hidden;
+}
+.swiper-wrapper {
+  display: flex;
+}
+.swiper-slide {
+  flex-shrink: 0;
+}
+[data-slider]:not(.swiper-initialized):not([data-slider='benefits']) > .swiper-wrapper {
+  gap: var(--gap, 0px);
+}
+[data-slider]:not(.swiper-initialized):not([data-slider='benefits']) > .swiper-wrapper > .swiper-slide {
+  width: calc((100% - (var(--spv, 1) - 1) * var(--gap, 0px)) / var(--spv, 1));
+}
+/* преимущества — слайдер только на мобильном, на ПК сетка со своими отступами */
+@media (max-width: 999.98px) {
+  [data-slider='benefits']:not(.swiper-initialized) > .swiper-wrapper {
+    gap: var(--gap);
+  }
+  [data-slider='benefits']:not(.swiper-initialized) > .swiper-wrapper > .swiper-slide {
+    width: calc((100% - (var(--spv) - 1) * var(--gap)) / var(--spv));
+  }
+}
+[data-slider='hero'] {
+  --spv: 1.15;
+  --gap: 12px;
+}
+[data-slider='products'] {
+  --spv: 1.45;
+  --gap: 12px;
+}
+@media (min-width: 375px) {
+  [data-slider='hero'] {
+    --spv: 1.233;
+  }
+  [data-slider='products'] {
+    --spv: 1.568;
+  }
+}
+[data-slider='reviews'] {
+  --spv: 1.099;
+  --gap: 12px;
+}
+[data-slider='insta'] {
+  --spv: 2.38;
+  --gap: 8px;
+}
+[data-slider='brands'] {
+  --gap: 16px;
+}
+[data-slider='benefits'] {
+  --spv: 1.156;
+  --gap: 12px;
+}
+/* стрелки до запуска — в том же состоянии, что поставит Swiper: «назад» в начале неактивна (кроме баннеров — у них rewind),
+   иначе стрелка мелькает и пропадает */
+.relative:has(> [data-slider]:not(.swiper-initialized):not([data-slider='hero'])) > [data-prev] {
+  opacity: 0;
+  pointer-events: none;
+}
+/* точки появляются только после запуска — место под них держим заранее */
+[data-slider-box] > .dots:empty,
+[data-slider] + .dots:empty,
+[data-slider] > .dots:empty {
+  height: 8px;
+}
+@screen sm {
+  [data-slider='hero'] {
+    --spv: 1.8;
+    --gap: 16px;
+  }
+  [data-slider='products'] {
+    --spv: 2.4;
+    --gap: 16px;
+  }
+  [data-slider='insta'] {
+    --spv: 3.4;
+    --gap: 12px;
+  }
+  [data-slider='benefits'] {
+    --spv: 2.5;
+    --gap: 16px;
+  }
+}
+@media (min-width: 660px) {
+  [data-slider='hero'] {
+    --spv: 2.2;
+  }
+  [data-slider='products'] {
+    --spv: 2.8;
+  }
+}
+@media (min-width: 900px) {
+  [data-slider='products'] {
+    --spv: 3;
+  }
+}
+@screen md {
+  [data-slider='reviews'] {
+    --spv: 2;
+    --gap: 16px;
+  }
+}
+@screen lg {
+  [data-slider='hero'] {
+    --spv: 3;
+    --gap: 20px;
+  }
+  [data-slider='products'] {
+    --spv: 3;
+    --gap: 20px;
+  }
+  [data-slider='insta'] {
+    --spv: 5;
+    --gap: 16px;
+  }
+  [data-slider-box] > .dots:empty,
+  [data-slider] + .dots:empty {
+    height: 14px;
+  }
+}
+@screen xl {
+  [data-slider='reviews'] {
+    --spv: 3;
+    --gap: 24px;
+  }
+  [data-slider='insta'] {
+    --spv: 5; /* макет 10.12: 5 постов 275×380 */
+  }
+}
+@screen xxl {
+  [data-slider='hero'] {
+    --spv: 4;
+    --gap: 24px;
+  }
+  /* 4 баннера помещаются целиком — Swiper спрячет стрелки и точки (watchOverflow) */
+  .relative:has(> [data-slider='hero']:not(.swiper-initialized)) > .round-btn {
+    display: none;
+  }
+  /* 4 баннера помещаются целиком — Swiper спрячет точки (watchOverflow), место под них не держим */
+  [data-slider-box]:has([data-slider='hero']) > .dots:empty {
+    display: none;
+  }
+}
+@media (min-width: 1300px) {
+  [data-slider='products'] {
+    --spv: 4;
+  }
+}
+@media (min-width: 1600px) {
+  [data-slider='products'] {
+    --spv: 5;
+    --gap: 24px;
+  }
+}
+
+/* ════════════════════════════════════════════════════════════════
+   Оверрайды библиотек — ВНЕ @layer.
+   Их классы создаёт JS, в HTML их нет: внутри @layer Tailwind вырезал бы эти правила при сборке.
+   CSS библиотек грузится после нашего, поэтому часть правил с !important.
+   ════════════════════════════════════════════════════════════════ */
+
+/* ── Toastify (уведомления «Товар додано до списку бажань» и т.п.) ── */
+/* стопка уведомлений: новые снизу, каждое уходит само; позиции считает flex, а не Toastify.
+   ЗАКАЗЧИК: уведомление по ширине текста и прижато к правому краю (не на всю ширину) —
+   крестик сразу за текстом. Слева на мобильном всегда остаётся не меньше 40px; не шире 380px на ПК, длинный текст переносится. */
+.toasts {
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  z-index: 2147483647;
+  display: flex;
+  flex-direction: column-reverse; /* Toastify вставляет новое первым — переворачиваем, чтобы новые шли вниз */
+  align-items: flex-end;
+  gap: 8px;
+  max-width: min(380px, 100vw - 56px);
+  pointer-events: none;
+}
+.toasts .toastify {
+  position: relative !important;
+  top: auto !important;
+  left: auto !important;
+  right: auto !important;
+  margin: 0 !important;
+  max-width: 100% !important;
+  width: auto !important;
+  display: flex; /* крестик всегда справа от текста, даже если текст перенёсся */
+  align-items: center;
+  gap: 12px;
+  pointer-events: auto;
+  transform: translateY(-8px);
+}
+.toasts .toastify.on {
+  transform: none;
+}
+/* на мобильном поля чуть меньше — «Товар додано до списку бажань» помещается в одну строку от 360px */
+@media (max-width: 575.98px) {
+  .toasts .toastify {
+    padding: 12px 16px;
+    gap: 10px;
+  }
+}
+.toastify {
+  font-family: var(--font-primary), Montserrat, sans-serif; /* = font-primary */
+  font-size: 14px;
+  border-radius: 12px !important;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.12) !important;
+}
+
+/* ── Карточка товара: строка «цена + Купити» ──
+   ЗАКАЗЧИК: цена слева, кнопка справа — всегда в одну строку. Место даёт число карточек в слайдере
+   (initSliders → products), при добавлении в корзину («У кошику» с галочкой) ничего не переносится.
+   Кнопка по макету: мобильный 11px SemiBold, высота 32; ПК 16px SemiBold, высота 40 (поля 18). */
+.buy-row .buy-btn {
+  padding: 9px 14px;
+  font-size: 11px;
+  font-weight: 600;
+}
+.buy-row .buy-btn.is-added {
+  padding-left: 10px;
+  padding-right: 10px;
+}
+@media (min-width: 1000px) {
+  .buy-row .buy-btn {
+    padding: 10px 18px;
+    font-size: 16px;
+  }
+  .buy-row .buy-btn.is-added {
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+}
+
+/* Блог: карточка статьи (макет 815:9382) — фото 1:1, при наведении зум и сливовая вуаль 18% */
+@layer components {
+  .post-card {
+    @apply flex flex-col gap-[14px];
+  }
+  .post-card__img {
+    @apply relative isolate block aspect-square overflow-hidden rounded-20 bg-ivory;
+  }
+  .post-card__img img {
+    @apply h-full w-full object-cover transition-transform duration-500;
+  }
+  .post-card__img::after {
+    @apply pointer-events-none absolute inset-0 bg-plum opacity-0 transition-opacity duration-300;
+    content: '';
+  }
+  .post-card:hover .post-card__img img {
+    transform: scale(1.08);
+  }
+  .post-card:hover .post-card__img::after {
+    opacity: 0.18;
+  }
+  .post-card__title {
+    @apply text-16 font-bold leading-[1.35] text-plum transition-colors group-hover:text-berry lg:text-[17px];
+  }
+}

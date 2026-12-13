@@ -1,2 +1,22 @@
-.DS_Store
+# зависимости и сборка
 node_modules/
+.next/
+out/
+next-env.d.ts
+*.tsbuildinfo
+
+# секреты — никогда в git
+.env*
+
+# проверки
+test-results/
+playwright-report/
+
+# служебное Claude
+.claude/.check*
+.claude/.last-check-ok
+.claude/.commit-msg
+.claude/.push.log
+.claude/settings.local.json
+
+.DS_Store

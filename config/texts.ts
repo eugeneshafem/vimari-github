@@ -1,0 +1,28 @@
+// Тексты для пользователя (бывший TEXT из js/scripts.js CALÉ): уведомления, подписи кнопок. Язык — украинский.
+export const TEXT = {
+  buy: 'Купити',
+  inCart: 'У кошику',
+  goods: ['товар', 'товари', 'товарів'],
+  wishAdd: 'Додати до списку бажань',
+  wishRemove: 'Видалити зі списку бажань',
+  wishAdded: 'Товар додано до списку бажань',
+  wishRemoved: 'Товар видалено зі списку бажань',
+  subDone: 'Підписку оформлено',
+  subActive: 'Активна -10%',
+  subCancelled: 'Підписку скасовано',
+  subCancel: 'Скасувати підписку',
+  subRenew: 'Оформити знову',
+  passShow: 'Показати пароль',
+  passHide: 'Сховати пароль',
+  formNewsletter: 'Дякуємо! Ви підписались на розсилку',
+  formCallback: "Дякуємо! Менеджер зв'яжеться з вами найближчим часом",
+  errorTitle: 'Помилка!',
+  errorText: 'Будь ласка, заповніть всі поля правильно.',
+  profileSaved: 'Дані успішно збережені.',
+  close: 'Закрити',
+  slider: {
+    prevSlideMessage: 'Попередній слайд',
+    nextSlideMessage: 'Наступний слайд',
+    paginationBulletMessage: 'Перейти до слайду {{index}}',
+  },
+} as const;
