@@ -15,7 +15,7 @@ const BLOBS = [
   { x: 63, y: 26, w: 12, h: 22, inn: 0.1, out: 0.2, dur: 0.6 },
   { x: 30, y: 70, w: 32, h: 62, inn: 0.12, out: 0.14, dur: 0.7 },
   { x: 70, y: 44, w: 42, h: 82, inn: 0.15, out: 0.07, dur: 0.75 },
-  { x: 50, y: 50, w: 105, h: 120, inn: 0.2, out: 0, dur: 1 },
+  { x: 50, y: 50, w: 105, h: 120, inn: 0.2, out: 0, dur: 0.85 },
 ];
 
 export function GooFill() {
