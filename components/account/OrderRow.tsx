@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { GooFill } from '@/components/ui/GooFill';
 import { Status } from '@/components/ui/Status';
 import type { Order } from '@/data/orders';
 import { formatPrice } from '@/lib/formatPrice';
@@ -21,9 +22,10 @@ export function OrderRow({ order }: { order: Order }) {
       </span>
       <Link
         href={`/orders/${order.id}`}
-        className="button-line order-row__btn"
+        className="button-line button-goo order-row__btn"
         aria-label={`Переглянути замовлення №${order.id}`}
       >
+        <GooFill />
         Переглянути
       </Link>
     </li>

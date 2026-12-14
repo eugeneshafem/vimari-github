@@ -151,7 +151,8 @@ export function initSubscriptions(signal: AbortSignal) {
           st.className = `status ${cancel ? 'status--off' : 'status--active'}`;
           st.textContent = cancel ? TEXT.subCancelled : TEXT.subActive;
         }
-        btn.textContent = cancel ? TEXT.subRenew : TEXT.subCancel;
+        const label = $('[data-sub-label]', btn) ?? btn; // подпись отдельно: слой заливки .goo внутри кнопки не трогаем
+        label.textContent = cancel ? TEXT.subRenew : TEXT.subCancel;
         if (!cancel) notify(TEXT.subDone, `${$('[data-sub-title]', card)?.textContent} · -10%`);
       },
       { signal },

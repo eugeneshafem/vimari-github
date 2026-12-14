@@ -1,4 +1,5 @@
 import Image from 'next/image';
+import { GooFill } from '@/components/ui/GooFill';
 import { Status } from '@/components/ui/Status';
 import { TEXT } from '@/config/texts';
 import type { Subscription } from '@/data/subscriptions';
@@ -27,8 +28,13 @@ export function SubCard({ sub }: { sub: Subscription }) {
           <p className="text-13 lg:text-14">Діє до {sub.until}</p>
         </div>
       </div>
-      <button type="button" className="button-line w-full lg:h-[44px] lg:rounded-22 midlg:w-auto" data-sub-toggle="">
-        {sub.active ? TEXT.subCancel : TEXT.subRenew}
+      <button
+        type="button"
+        className="button-line button-goo w-full lg:h-[44px] lg:rounded-22 midlg:w-auto"
+        data-sub-toggle=""
+      >
+        <GooFill />
+        <span data-sub-label="">{sub.active ? TEXT.subCancel : TEXT.subRenew}</span>
       </button>
     </li>
   );

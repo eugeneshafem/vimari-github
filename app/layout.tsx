@@ -4,6 +4,7 @@ import 'intl-tel-input/build/css/intlTelInput.css';
 import { Footer } from '@/components/layout/Footer';
 import { Header } from '@/components/layout/Header';
 import { SiteScripts } from '@/components/layout/SiteScripts';
+import { GooFilter } from '@/components/ui/GooFill';
 import { fontPrimary, fontSecondary } from '@/lib/fonts';
 import './globals.css';
 
@@ -35,6 +36,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <main id="main">{children}</main>
         <Footer />
         <SiteScripts />
+        <GooFilter />
       </body>
     </html>
   );

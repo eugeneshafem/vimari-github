@@ -1387,6 +1387,53 @@
   .status--cancelled {
     @apply bg-blush text-berry;
   }
+  /* ═══ Жидкая заливка (.button-goo + <GooFill />): «Переглянути», «Скасувати підписку». ЗАКАЗЧИК 14.12: как «Оставить заявку» на видео-образце.
+     Пятна растут по очереди (--in) и сливаются фильтром #goo; при уходе курсора — обратно (--out), сначала «дыры».
+     Анимируется только transform пятен — без смены background-color, мерцания нет. Обычный слой ::before у этих кнопок — только для нажатия. */
+  .button-goo {
+    overflow: hidden;
+    transition: color 0.4s ease 0.18s;
+  }
+  .button-goo:not(:hover) {
+    transition-delay: 0.08s;
+  }
+  .goo {
+    position: absolute;
+    inset: -10px;
+    z-index: -1;
+    filter: url(#goo);
+    pointer-events: none;
+  }
+  .goo__blob {
+    position: absolute;
+    left: var(--x);
+    top: var(--y);
+    width: var(--w);
+    height: var(--h);
+    border-radius: 50%;
+    background: var(--fill, #3f2537);
+    transform: translate(-50%, -50%) scale(0);
+    transition: transform 0.55s cubic-bezier(0.4, 0, 0.2, 1) var(--out);
+    will-change: transform;
+  }
+  @media (hover: hover) {
+    .button-goo:hover::before {
+      opacity: 0;
+    }
+    .button-goo:hover .goo__blob {
+      transform: translate(-50%, -50%) scale(1);
+      transition-delay: var(--in);
+    }
+  }
+  .button-goo:active::before {
+    opacity: 1;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .goo__blob {
+      transition-duration: 0.01s;
+      transition-delay: 0s !important;
+    }
+  }
   /* «Підписку скасовано» в «Моїх підписках» — серый, по макету */
   .status--off {
     @apply bg-line text-black;
