@@ -1392,7 +1392,7 @@
      Анимируется только transform пятен — без смены background-color, мерцания нет. Обычный слой ::before у этих кнопок — только для нажатия. */
   .button-goo {
     overflow: hidden;
-    transition: color 0.4s ease 0.18s;
+    transition: color 0.5s ease 0.15s;
   }
   .button-goo:not(:hover) {
     transition-delay: 0.08s;
@@ -1413,7 +1413,8 @@
     border-radius: 50%;
     background: var(--fill, #3f2537);
     transform: translate(-50%, -50%) scale(0);
-    transition: transform 0.55s cubic-bezier(0.4, 0, 0.2, 1) var(--out);
+    /* уход: мягкий старт и мягкий конец (ease-in-out), без провала в первый момент */
+    transition: transform calc(var(--dur, 0.6s) * 0.8) cubic-bezier(0.45, 0, 0.55, 1) var(--out);
     will-change: transform;
   }
   @media (hover: hover) {
@@ -1422,7 +1423,8 @@
     }
     .button-goo:hover .goo__blob {
       transform: translate(-50%, -50%) scale(1);
-      transition-delay: var(--in);
+      /* наведение: быстрый старт и долгое плавное торможение (ease-out) — заливка «дотекает» */
+      transition: transform var(--dur, 0.6s) cubic-bezier(0.33, 1, 0.68, 1) var(--in);
     }
   }
   .button-goo:active::before {
