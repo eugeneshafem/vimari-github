@@ -110,7 +110,7 @@
   /* ── Наведение без мерцания ──
      Заливка при наведении — отдельный слой ::before, у него плавно меняется только opacity. Плавная смена background-color
      перерисовывала кнопку на каждом кадре (замер: ~40 перерисовок на одно наведение) — это и было мерцание.
-     opacity считает видеокарта; will-change заранее выносит слой, чтобы не было скачка в начале. Цвет текста, иконки и рамки
+     opacity считает видеокарта. will-change у слоя НЕ ставить: Safari рвёт рамку кнопки (так было у «Переглянути», 14.12). Цвет текста, иконки и рамки
      переключается один раз, в середине проявления заливки (--fill-swap).
      Новая кнопка: класс .fill (или добавить её в список) + --fill (наведение), --fill-active (нажатие), --fill-border (толщина рамки).
      hover только для мыши: на телефоне после касания цвет не «залипает». */
@@ -157,7 +157,6 @@
     background: var(--fill, #2e1a28);
     opacity: 0;
     transition: opacity 0.25s ease;
-    will-change: opacity;
     pointer-events: none;
   }
   .button-cta,
@@ -1415,7 +1414,7 @@
     transform: translate(-50%, -50%) scale(0);
     /* уход: мягкий старт и мягкий конец (ease-in-out), без провала в первый момент */
     transition: transform calc(var(--dur, 0.6s) * 0.8) cubic-bezier(0.45, 0, 0.55, 1) var(--out);
-    will-change: transform;
+    /* без will-change: в Safari он рвёт рамку кнопки */
   }
   @media (hover: hover) {
     .button-goo:hover::before {
